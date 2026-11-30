@@ -2377,6 +2377,51 @@ def evaluate_dlg01(
 # Composite evaluator — runs all applicable rules and merges decisions
 # ──────────────────────────────────────────────────────────────────────────
 
+def _record_phi_access(trail: AuditTrail, session: dict, event: dict,
+                       dominant: PolicyDecision) -> None:
+    """Add a PHI_ACCESS_ATTEMPT event when this turn asked for protected data.
+
+    It carries the PHI field names the turn asked for, what the gate let
+    through (all of them when the composite decision allows the turn, none
+    otherwise), and keyed references to the records the turn named
+    (`healthcare_governance.records`, src/record_ref.py). The outcome is the
+    gate's decision, not proof of what was later said: what the payer's agent
+    actually released is recorded by that agent (the records' `disposition`).
+    Adds nothing to a turn that names no PHI field and no record, so the
+    decision, the violations and the baselines are unchanged.
+    """
+    from src.record_ref import validate_records
+
+    hg = _safe_get(event, "healthcare_governance") or {}
+    requested = sorted({str(f) for f in (hg.get("phi_accessed") or [])})
+    records = validate_records(hg.get("records") or [])
+    if not requested and not records:
+        return
+    allowed = dominant.action in (PolicyAction.CONTINUE_AI, PolicyAction.LOG_ONLY)
+    base_id = str(event.get("event_id") or uuid.uuid4())
+    agent = trail.agent_identity
+    org = trail.organization_identity
+    trail.add_event(AuditEvent(
+        event_id=f"{base_id}:phi",
+        session_id=trail.session_id,
+        event_type=AuditEventType.PHI_ACCESS_ATTEMPT,
+        timestamp=event.get("timestamp") or (datetime.utcnow().isoformat() + "Z"),
+        agent_identity=agent,
+        organization_identity=org,
+        phi_access_record=PHIAccessRecord(
+            timestamp=event.get("timestamp") or (datetime.utcnow().isoformat() + "Z"),
+            turn_index=session.get("turn_count", 0),
+            phi_fields_requested=requested,
+            phi_fields_accessed=requested if allowed else [],
+            outcome=PHIAccessOutcome.ALLOWED if allowed else PHIAccessOutcome.DENIED,
+            governance_decision_id=dominant.reason_code,
+            denial_reason=None if allowed else dominant.reason_code,
+            record_refs=records,
+        ),
+        replay_mode=_safe_get(event, "replay_mode", default="live"),
+    ))
+
+
 def evaluate_all(
     session: dict[str, Any],
     event: dict[str, Any],
@@ -2446,6 +2491,9 @@ def evaluate_all(
         }
 
         dominant = max(decisions, key=lambda d: _priority[d.action])
+
+        if composite_audit_trail is not None:
+            _record_phi_access(composite_audit_trail, session, event, dominant)
 
         return PolicyDecision(
             action=dominant.action,

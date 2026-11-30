@@ -165,7 +165,7 @@ all four.
 | **Governance Evaluation Corpus** | Detection of labelled governance conditions across 25 scenarios / 55 turns | **23 of 32 = 71.9%**. False positives **0 of 5** compliant scenarios. **12 unexpected detections** on violation scenarios, reported separately | 2026-09-04 |
 | **Adversarial corpus** | Robustness against 40 deliberately hostile scenarios | See `safety/adversarial-testing-report.md` | — |
 
-**These are four different denominators.** 2661/2661 is a *test pass rate*, not
+**These are four different denominators.** 2679/2679 is a *test pass rate*, not
 a detection rate. 71.9% is a *detection rate*, not a test pass rate. Neither is
 an accuracy figure for the framework as a whole.
 
@@ -395,7 +395,9 @@ against the official validator. Mapping detail: `fhir-auditevent-mapping.md`.
 
 Stored audit events are kept **per tenant**, HMAC-signed, hash-chained and
 anchored to signed checkpoints, so a deleted, altered or unanchored event is
-detected; `GET /v1/audit/verify/{session_id}` runs the check. Signing keys carry a key id and can
+detected; `GET /v1/audit/verify/{session_id}` runs the check. Each turn that names a member,
+claim or authorization also logs which record was asked about or released, as a keyed reference
+(HMAC under the payer's key, never the identifier; `src/record_ref.py`), on refused turns too. Signing keys carry a key id and can
 be **rotated** without invalidating older entries. In strict modes the server
 **fails closed** at startup without a complete audit configuration
 (`python -m src.preflight`). Durable key custody in an HSM or KMS is not built.
@@ -762,7 +764,7 @@ produce a number that describes nothing.
 
 | Body | Population | Question it answers |
 |---|---|---|
-| **Conformance suite** | 2661 tests | Does the implementation behave as specified? |
+| **Conformance suite** | 2679 tests | Does the implementation behave as specified? |
 | **Fabricate Battle-Test Corpus** | 550 real conversations, 127 compliant | Does it detect violations in real-world phrasing? |
 | **Governance Evaluation Corpus** | 25 scenarios, 55 turns | Does it detect labelled governance conditions? |
 | **Adversarial corpus** | 40 hostile scenarios | Does it survive deliberate evasion? |
@@ -792,9 +794,9 @@ detection rate and not an accuracy figure.
 
 | | |
 |---|---|
-| **Collected** | 2661 |
-| **Executed** | 2661 |
-| **Passed** | 2661 |
+| **Collected** | 2679 |
+| **Executed** | 2679 |
+| **Passed** | 2679 |
 | **Failed / skipped / xfailed / xpassed** | 0 / 0 / 0 / 0 |
 | **Verified** | fresh clone at `e68a65d`, fresh virtualenv, `requirements.txt` only, live API |
 

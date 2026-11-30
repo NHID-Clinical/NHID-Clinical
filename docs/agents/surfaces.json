@@ -76,6 +76,19 @@
       }
     },
     {
+      "id": "record-ref",
+      "fact": "Each turn that names a member, claim or authorization logs which record was asked about or released, as a keyed reference (HMAC under the payer's key), never the identifier; pseudonymous, not de-identified.",
+      "must_contain": {
+        "developers.html": ["which record was asked about or released", "keyed reference"],
+        "evidence-pack.html": ["which record was asked about or released", "keyed reference", "pseudonymous, not de-identified"],
+        "docs/NHID-Clinical-Playbook.md": ["which record was asked about or released", "keyed reference"],
+        "docs/claim-boundaries.md": ["Must not say** \"de-identified\" or \"anonymized\""]
+      },
+      "must_not_contain": {
+        "docs/NHID_AUDIT_EVENT_SPEC_v1.0.md": ["Compliant with HIPAA audit trail requirements", "Record PHI access (who accessed what, when)"]
+      }
+    },
+    {
       "id": "receiver-label",
       "fact": "In the capture format the payer-side human is speaker \"receiver\"; \"caller\" is the accepted legacy name.",
       "must_contain": {

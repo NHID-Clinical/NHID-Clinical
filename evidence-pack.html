@@ -303,6 +303,7 @@
             <li>Whether any partial failures or boundary violations were recorded</li>
           </ul>
           <p>The record itself is checkable. Audit events are stored per tenant, HMAC-signed and hash-chained, and can be anchored to signed checkpoints in a separate file, so a deleted or altered event shows up. This makes tampering harder; it does not prevent it. Someone who can rewrite both the store and the anchor, and holds the anchor key, can still forge the record. <code>/v1/audit/verify/{session_id}</code> runs that check, and the signing keys can be rotated without breaking older entries. In strict modes the server refuses to start without a complete audit configuration (<code>python -m src.preflight</code>). This is a reference implementation: durable key custody in an HSM or KMS is not built.</p>
+          <p>The record also says whose record a call touched. Each turn that names a member, claim or authorization logs which record was asked about or released, as a keyed reference: an HMAC under the payer's own key, never the number itself, so only the payer can look it up (<code>scripts/record_lookup.py</code>). Refused calls log it too, which is what a review of an impersonation attempt needs. It is pseudonymous, not de-identified, and it is off until the payer sets a key.</p>
           <div class="console-bar"><span><b>Example</b> · correlation ID lifecycle</span></div>
           <pre>correlation_id: "auth-2026-05-26-001"
 
@@ -427,8 +428,8 @@ t=00:00.152  PERSIST    Event written — disclosure_timestamp set</pre>
           </tr>
           <tr>
             <th scope="row">Conformance suite<span class="sc-measures">The repository's automated tests, including the conformance cases</span></th>
-            <td class="sc-size">2661 tests</td>
-            <td>2661/2661 passing, 0 skipped, 0 xfailed <span class="sc-rate">100.0%</span></td>
+            <td class="sc-size">2679 tests</td>
+            <td>2679/2679 passing, 0 skipped, 0 xfailed <span class="sc-rate">100.0%</span></td>
             <td><code>python -m pytest tests/ -q</code><span class="sc-src">tests/</span></td>
           </tr>
           </tbody>
@@ -437,7 +438,7 @@ t=00:00.152  PERSIST    Event written — disclosure_timestamp set</pre>
 
       <aside class="visual-provenance">
         <p><strong>Separation:</strong> Four populations, four denominators. They measure different things and are never combined into a single figure: a detection rate on hand-authored scenarios is not a conformance pass rate, and none of them is a measure of how any deployment performs. Every population was written by this project; none is real call data.</p>
-        <p><strong>Generator:</strong> <code>scripts/build_evidence_visuals.py</code> &middot; <strong>Verification:</strong> <code>python scripts/build_evidence_visuals.py --check</code> (runs in CI) &middot; commit <code>ffe8b8f</code></p>
+        <p><strong>Generator:</strong> <code>scripts/build_evidence_visuals.py</code> &middot; <strong>Verification:</strong> <code>python scripts/build_evidence_visuals.py --check</code> (runs in CI) &middot; commit <code>64bcd74</code></p>
       </aside>
       <!-- END GENERATED evidence-scorecard -->
         </div>

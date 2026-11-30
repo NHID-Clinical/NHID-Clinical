@@ -18,7 +18,7 @@ ATR-01 (Audit Trail Requirements) implements immutable, tamper-evident audit eve
 - **Immutable dataclasses** (frozen=True) for tamper-evidence:
   - `AuditEvent`: Core event record with timestamp, agent identity, organization identity, and event-specific payloads
   - `DisclosureEventRecord`: Disclosure events with D0-D4 quality taxonomy
-  - `PHIAccessRecord`: PHI access attempts (allowed/denied/redacted)
+  - `PHIAccessRecord`: PHI access attempts (allowed/denied), with keyed references to the records named (`record_refs`, `src/record_ref.py`). Emitted by `evaluate_all` as a `PHI_ACCESS_ATTEMPT` event on every turn that names a PHI field or a record. `REDACTED` exists in the enum but nothing produces it
   - `PolicyDecisionRecord`: Policy decisions with rationale and violation tracking
   - `EscalationEventRecord`: Escalation events with outcome tracking
   
@@ -362,7 +362,7 @@ event.state_after        # State after event
 - ✅ Identity → authority → decision → action chain preserved
 - ✅ Agent identity and organization identity captured
 - ✅ Disclosure events recorded with quality level (D0-D4)
-- ✅ PHI access attempts logged (allowed/denied/redacted)
+- ✅ PHI access attempts logged (allowed/denied), with keyed record references when the payer configures a key
 - ✅ Policy decision records with rationale captured
 - ✅ Escalation events logged with outcomes
 - ✅ Immutable timestamps and event chaining

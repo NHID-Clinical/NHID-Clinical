@@ -63,6 +63,11 @@ class CallBook:
     def lock(self):
         return self._lock
 
+    def peek(self, call_id: str) -> Optional[CallState]:
+        """The call's state if this process answered it, without creating one."""
+        with self._lock:
+            return self._calls.get(call_id)
+
 
 CALLS = CallBook()
 
@@ -154,7 +159,8 @@ def answer(body: dict, *, agent: Optional[PayerAgent] = None, book: Optional[Cal
         caller_turn, reply = take_turn(agent, state, line, gate_fn)
         book.last[call_id] = (*key, caller_turn.gate)
     return 200, {"call_id": call_id, "text": reply.text, "outcome": outcome_of(state),
-                 "gate": caller_turn.gate, "released": reply.released}
+                 "gate": caller_turn.gate, "released": reply.released,
+                 "records": reply.records}
 
 
 # ── OpenAI chat-completions wire format ────────────────────────────────────
@@ -213,6 +219,11 @@ def end_of_call_record(body: dict) -> Tuple[int, dict]:
     # Vapi includes the assistant's system prompt as a message; it was never spoken.
     spoken = [m for m in messages if isinstance(m, dict) and m.get("role") in ("bot", "user")]
     trace = vapi_to_nhid_trace({"call": call, "messages": spoken})
+    # When this process answered the call as the payer's AI, add the keyed
+    # references to the records it touched (src/record_ref.py). Never raw IDs.
+    state = CALLS.peek(str(call.get("id") or ""))
+    if state is not None and state.records:
+        trace["records"] = list(state.records)
 
     out_dir = (os.getenv("NHID_VAPI_EVIDENCE_DIR") or "").strip()
     call_id = str(call.get("id") or "")

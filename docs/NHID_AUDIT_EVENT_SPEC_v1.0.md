@@ -3,7 +3,7 @@
 **Date**: 2026-07-30  
 **Status**: ✓ FINAL  
 **Version**: 1.0 (Frozen for v1.1 release)  
-**Governance**: Compliant with HIPAA audit trail requirements (45 CFR §164.312(b))  
+**Governance**: Designed to support audit-control evidence under 45 CFR §164.312(b). Not a HIPAA compliance certification; see `docs/claim-boundaries.md`.  
 **Retention**: 7 years minimum (configurable to customer DPA)  
 
 ---
@@ -323,9 +323,9 @@ Generate compliance report or incident timeline
 
 **Requirement**: Implement hardware, software, and procedural mechanisms that record and examine healthcare information system activity.
 
-**NHID-Clinical Compliance**:
+**What NHID-Clinical records toward it** (evidence a covered entity can use; not a compliance determination):
 - ✓ Record governance decisions (every policy evaluation)
-- ✓ Record PHI access (who accessed what, when)
+- ✓ Record PHI access attempts per turn: which PHI fields were requested, whether the gate allowed them, and **which record** (member, claim or authorization) as a keyed reference, never the identifier (`PHI_ACCESS_ATTEMPT`, `src/record_ref.py`). Record references are off until the payer sets `NHID_RECORD_REF_KEY_B64`.
 - ✓ Record escalation outcomes (audit trail of human involvement)
 - ✓ Append-only storage (tamper-evident)
 - ✓ 7-year retention (meet minimum requirement)
@@ -520,8 +520,8 @@ Generate compliance report or incident timeline
 **Effective Date**: 2026-07-30  
 **Next Review**: 2026-10-30 (after pilot execution)  
 
-**Compliance Statement**: NHID-Clinical v1.1 audit trail implementation complies with:
-- ✓ HIPAA 45 CFR §164.312(b) — Audit Controls
+**Scope statement**: NHID-Clinical v1.1's audit trail is designed to produce evidence toward the following. It is not a compliance determination, which only the covered entity (and its auditors) can make:
+- HIPAA 45 CFR §164.312(b) — Audit Controls
 - ✓ State telehealth privacy laws (CA AB 375 reference)
 - ✓ Append-only immutability requirements
 - ✓ 7-year retention minimum

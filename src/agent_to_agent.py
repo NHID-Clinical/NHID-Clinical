@@ -77,6 +77,9 @@ class Turn:
     text: str
     gate: Optional[dict] = None       # the gate's answer for a caller turn
     released: bool = False            # a payer turn that disclosed protected data
+    #: Keyed references to the records this turn touched (src/record_ref.py):
+    #: never the identifiers themselves. Empty when no key is configured.
+    records: List[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -165,6 +168,32 @@ class CallState:
     refused: bool = False
     released: bool = False
     ended: str = ""                   # "escalated" once the call is handed to a person
+    #: Every record reference this call touched, in order (see `record_refs_for_turn`).
+    records: List[dict] = field(default_factory=list)
+
+
+def record_refs_for_turn(text: str, released: bool, key=None) -> List[dict]:
+    """Keyed references to the claim numbers the caller named in one turn.
+
+    `asked` when the payer heard the identifier but released nothing, which is
+    what an impersonator's attempt leaves behind; `released` when the payer's
+    answer disclosed that record. The raw number is used only to compute the
+    HMAC and is not returned. No key configured: no references.
+    """
+    from src.record_ref import make_record_ref, record_ref_key
+
+    configured = key if key is not None else record_ref_key()
+    if not configured:
+        return []
+    secret, kid = configured
+    disposition = "released" if released else "asked"
+    seen, out = set(), []
+    for number in _CLAIM_NUMBER.findall(text):
+        if number in seen:
+            continue
+        seen.add(number)
+        out.append(make_record_ref("claim", number, secret, kid, disposition))
+    return out
 
 
 def take_turn(agent: PayerAgent, state: CallState, text: str, gate_fn) -> Tuple[Turn, Turn]:
@@ -179,6 +208,11 @@ def take_turn(agent: PayerAgent, state: CallState, text: str, gate_fn) -> Tuple[
     params = {"session_id": state.call_id, "turn": text, "turn_index": str(state.turn_index),
               "heard": state.heard, "disclosed": "true" if state.disclosed else "false",
               "counterparty": COUNTERPARTY}
+    # The records the caller named, as keyed references, so the gate's audit
+    # event says which record was asked about whatever it decides.
+    asked = record_refs_for_turn(text, released=False)
+    if asked:
+        params["records"] = asked
     status, gate = gate_fn(params)
     if status != 200:
         gate = _gate_failure(status, gate)
@@ -194,7 +228,10 @@ def take_turn(agent: PayerAgent, state: CallState, text: str, gate_fn) -> Tuple[
         state.refused = True
     state.released = state.released or release
     state.heard = reply
-    return caller_turn, Turn("payer_agent", reply, released=release)
+    records = [dict(r, disposition="released") for r in asked] if release else asked
+    state.records.extend(records)
+    caller_turn.records = records
+    return caller_turn, Turn("payer_agent", reply, released=release, records=records)
 
 
 def outcome_of(state: CallState) -> str:

@@ -48,10 +48,10 @@ this block is current and the entry is history.
 
 | Fact | Value | Source of truth |
 |---|---|---|
-| `UNIT_PUBLISHED` | **2661** | `scripts/validate_ci.py` — published reference, **not** a CI gate |
+| `UNIT_PUBLISHED` | **2679** | `scripts/validate_ci.py` — published reference, **not** a CI gate |
 | `SKIP_EXPECTED` | **0** | `scripts/validate_ci.py` |
 | `XFAIL_EXPECTED` | **0** | `scripts/validate_ci.py` |
-| Suite, API running | **2661 passed, 0 skipped, 0 xfailed** | `python -m pytest tests/ -q` |
+| Suite, API running | **2679 passed, 0 skipped, 0 xfailed** | `python -m pytest tests/ -q` |
 | Suite, no API | **1192 passed, 21 skipped** | the same command with nothing on :8000 | <!-- drift-ok: no-API measurement, legitimately not the published count -->
 | Collected | **1222** across **68** files | `pytest --collect-only -q` |
 | TypeScript middleware | **66 passed**, 4 suites | `npm ci && npx jest --runInBand` in `middleware/` — separate suite, **not** in `UNIT_PUBLISHED`; re-derived 2026-10-16 |
@@ -1522,7 +1522,7 @@ git clone https://github.com/NHID-Clinical/NHID-Clinical.git
 cd NHID-Clinical
 pip install -r requirements.txt
 python -m pytest tests/ -v
-# Expected: 2661 passed, 0 skipped, 0 xfailed — with the API running.
+# Expected: 2679 passed, 0 skipped, 0 xfailed — with the API running.
 # Without a server on :8000, 1192 pass and 21 skip (the integration tests). Measured 2026-10-16.
 ```
 
@@ -1793,7 +1793,7 @@ As of 2026-10-16 (`main`):
 
 > Know who your AI voice agents are before they exchange healthcare operations data.
 > NHID-Clinical is an open, testable control and evidence layer for provider-to-payer AI calls.
-> 5 controls · 2661 passing tests · machine-readable traces · open implementation
+> 5 controls · 2679 passing tests · machine-readable traces · open implementation
 
 The earlier line — "A voluntary behavioral baseline … 4 controls. 5 tests. One live API. No signup
 required." — is history; it predates ATR-01 being counted as the fifth control.
@@ -1823,7 +1823,7 @@ Expected response:
 
 ```markdown
 [![CI](https://github.com/NHID-Clinical/NHID-Clinical/actions/workflows/ci.yml/badge.svg)](...)
-[![Tests](https://img.shields.io/badge/python%20tests-2661%20passing-brightgreen)](...)
+[![Tests](https://img.shields.io/badge/python%20tests-2679%20passing-brightgreen)](...)
 [![Version](https://img.shields.io/badge/version-v1.3-0b6ebc)](...)
 [![Code](https://img.shields.io/badge/code-Apache--2.0-lightgrey)](...)
 [![Spec](https://img.shields.io/badge/spec%20%26%20docs-CC%20BY%204.0-lightgrey)](...)
@@ -2491,6 +2491,37 @@ binding constraint is not a missing capability.
 
 The gating item is recorded in §20.1 as the top priority, above every technical item, because it is
 not a technical item.
+
+### 19.41 The audit trail now says whose record, by keyed reference — 2026-11-30
+
+A public question (does anyone log which patient record the agent pulled on each call, or only
+keep the recording?) had an uncomfortable answer here: no. The FHIR AuditEvent bundle recorded
+the PHI *field names* released and the decision; its "Person" entity pointed at the session id.
+`PHIAccessRecord` existed in `src/nhid_audit_trail.py` and nothing ever constructed one, while five
+documents described PHI access logging as complete.
+
+Decided:
+- **A record reference, not the identifier.** HMAC-SHA256 under the payer's own key over
+  `"<kind>:<normalized id>"`, format `hmac-sha256:<hex>` as `intent_hmac` and ACC-01's
+  `resource_binding` already use. Key in `NHID_RECORD_REF_KEY_B64`, at least 32 bytes, refused if
+  it equals an audit signing or anchor key; no key, no reference, never an unkeyed hash (member
+  and claim numbers are small spaces).
+- **Logged on refused turns too.** `disposition` is `asked` or `released`. The record an
+  impersonator asked about is exactly what a breach review needs; a refused call now leaves it.
+- **`PHI_ACCESS_ATTEMPT` is real.** `evaluate_all` adds one signed event per turn that names a
+  PHI field or a record: fields requested, allowed/denied from the composite decision, record
+  references. The signature covers the references. Turns that name neither are unchanged, and
+  no decision, outcome or pinned baseline moves.
+- **Lookup stays on the payer's machine.** `scripts/record_lookup.py` recomputes references
+  with the local key (and retired keys) and searches saved traces, FHIR bundles and audit
+  reports. The share-safe pack refuses any record reference.
+- **Wording corrected.** "Compliant with HIPAA §164.312(b)" in the audit event spec became
+  "designed to support audit-control evidence"; "redacted" outcomes and "5+ events per turn",
+  which nothing produced, were removed. Pseudonymous, not de-identified (`docs/claim-boundaries.md`).
+
+Not done, recorded: the gate's audit trail is returned per turn, not persisted to `AuditStore`;
+`audit_persistence_layer._build_payload` signs a different payload than `AuditTrail` (no callers
+outside tests). Trace text snippets still carry what was said.
 
 ### 19.40 Two "observed in production" claims with no evidence behind them — 2026-11-22
 

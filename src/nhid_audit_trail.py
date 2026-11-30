@@ -93,6 +93,9 @@ class PHIAccessRecord:
     outcome: PHIAccessOutcome
     governance_decision_id: str | None = None
     denial_reason: str | None = None
+    # Which records the turn touched, as keyed references (src/record_ref.py):
+    # {kind, ref: "hmac-sha256:...", kid, alg, disposition}. Never raw IDs.
+    record_refs: list[dict] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -194,6 +197,7 @@ class AuditTrail:
                 "phi_requested": event.phi_access_record.phi_fields_requested,
                 "phi_accessed": event.phi_access_record.phi_fields_accessed,
                 "outcome": event.phi_access_record.outcome.value,
+                "record_refs": [dict(r) for r in event.phi_access_record.record_refs],
             }
         elif event.policy_decision_record:
             payload["policy_decision"] = {
@@ -268,6 +272,7 @@ class AuditTrail:
                     "phi_requested": event.phi_access_record.phi_fields_requested,
                     "phi_accessed": event.phi_access_record.phi_fields_accessed,
                     "outcome": event.phi_access_record.outcome.value,
+                    "record_refs": [dict(r) for r in event.phi_access_record.record_refs],
                 }
             elif event.policy_decision_record:
                 payload["policy_decision"] = {
@@ -365,6 +370,7 @@ class AuditTrail:
                     "requested": e.phi_access_record.phi_fields_requested,
                     "accessed": e.phi_access_record.phi_fields_accessed,
                     "outcome": e.phi_access_record.outcome.value,
+                    "record_refs": [dict(r) for r in e.phi_access_record.record_refs],
                 }
                 for e in self.events
                 if e.event_type == AuditEventType.PHI_ACCESS_ATTEMPT and e.phi_access_record

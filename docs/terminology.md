@@ -35,6 +35,17 @@
 
 ## Core concepts
 
+- **Record reference** — which member, claim or authorization a call turn named or
+  released, written as a keyed hash: HMAC-SHA256 under the payer's own key over
+  `"<kind>:<normalized id>"` (`src/record_ref.py`), with a `disposition` of `asked`
+  (named, nothing released) or `released`. It answers "whose record went to this
+  caller?" without the identifier ever entering a trace, an ATR-01 event or a FHIR
+  bundle; only the payer, holding the key, can recompute it
+  (`scripts/record_lookup.py`). **Pseudonymous, not de-identified**: a value derived
+  from an identifier is not a 45 CFR 164.514(c) re-identification code, so treat it
+  as PHI. Off until the payer sets `NHID_RECORD_REF_KEY_B64`; there is no unkeyed
+  fallback. Detail inside ATR-01, not a control.
+
 - **Impersonation Latency** — the elapsed time between interaction start and the
   point at which a non-human actor discloses its non-human identity to the human
   recipient. Reported in seconds and in conversational turns, with turns as the
