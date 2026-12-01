@@ -49,6 +49,9 @@ _NHID_ROLE    = f"{_NHID_BASE}/CodeSystem/agent-role"
 _NHID_SESSION = f"{_NHID_BASE}/sessions"
 _NHID_AGENTS  = f"{_NHID_BASE}/agents"
 _NHID_SYSTEMS = f"{_NHID_BASE}/systems"
+# Keyed record references (src/record_ref.py): the system names the algorithm
+# and the key id, so the payer knows which key recomputes the value.
+_NHID_RECORD_REF = "urn:nhid:record-ref:hmac-sha256"
 
 # DICOM audit event type codes used in this profile
 _DCM_APPLICATION_ACTIVITY = ("110100", "Application Activity")
@@ -115,6 +118,20 @@ def _session_entity(session_id: str, description: str | None = None) -> dict[str
     if description:
         e["description"] = description
     return e
+
+
+def _record_entity(record: dict[str, str]) -> dict[str, Any]:
+    """Entity naming one record the turn touched, by its keyed reference.
+
+    `what.identifier` carries the HMAC, never the member or claim number. The
+    payer, holding the key, can recompute it; nobody else can reverse it.
+    """
+    kid = record.get("kid") or "unknown"
+    return {
+        "what": {"identifier": {"system": f"{_NHID_RECORD_REF}:{kid}", "value": record["ref"]}},
+        "type": _coding(_AE_TYPE, "2", "System Object"),
+        "description": f"{record['kind']} record {record['disposition']} (keyed reference)",
+    }
 
 
 def _agent_ai(agent_id: str, agent_name: str | None = None) -> dict[str, Any]:
@@ -274,6 +291,10 @@ def build_audit_bundle(
     disc_ts   = gov.get("disclosure_timestamp")
     assertion = gov.get("identity_assertion_text") or ""
     phi_acc   = gov.get("phi_accessed") or []
+    from src.record_ref import validate_records
+    records   = validate_records(gov.get("records") or event.get("records") or [])
+    asked     = [r for r in records if r["disposition"] == "asked"]
+    released  = [r for r in records if r["disposition"] == "released"]
     esc_ts    = gov.get("escalation_timestamp")
     esc_out   = gov.get("escalation_outcome")
     # Combine violation IDs from the PolicyDecision AND the raw event boundary_violations
@@ -330,7 +351,7 @@ def build_audit_bundle(
         ))
 
     # ── 4. PHI Gate Decision (PDX-01) ──────────────────────────────────────
-    if phi_acc or "PDX-01" in rule_ids:
+    if phi_acc or "PDX-01" in rule_ids or asked:
         if disc_ts and phi_acc:
             pdx_outcome = "0"
             pdx_desc = "PDX-01 gate cleared — disclosure confirmed before PHI exchange"
@@ -340,11 +361,12 @@ def build_audit_bundle(
         else:
             pdx_outcome = "8"
             pdx_desc = "PDX-01 violation: PHI gate triggered — disclosure missing"
+        gate_entities = base_entity + [_record_entity(r) for r in asked]
         entries.append(_make_ae(
             session_id, "nhid-phi-gate",
             _DCM_SECURITY_ALERT, "E",
             pdx_outcome, pdx_desc,
-            recorded, agents, base_entity,
+            recorded, agents, gate_entities,
         ))
 
     # ── 5. PHI Exchange Start (only when gate cleared + PHI accessed) ──────
@@ -357,6 +379,7 @@ def build_audit_bundle(
             "type": _coding(_AE_TYPE, "1", "Person"),
             "description": f"PHI categories accessed: {', '.join(phi_acc)}",
         })
+        phi_entity += [_record_entity(r) for r in released]
         entries.append(_make_ae(
             session_id, "nhid-phi-exchange",
             _DCM_PATIENT_RECORD, "R",

@@ -408,6 +408,20 @@ def _handle_ida_gate(event: dict) -> dict:
     return _ok(result)
 
 
+def _gate_records(raw) -> list:
+    """The `records` gate parameter, validated: only keyed record references."""
+    from src.record_ref import validate_records
+
+    if raw is None or raw == "":
+        return []
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            return []
+    return validate_records(raw if isinstance(raw, list) else [])
+
+
 def gate_turn(params: dict) -> tuple[int, dict]:
     """Pre-utterance gate for an agent that is the CALLER.
 
@@ -459,6 +473,13 @@ def gate_turn(params: dict) -> tuple[int, dict]:
                              (POST /v1/gate/challenge), as
                              {delegation_id, verifier_nonce, issued_at, signature_b64}.
                              The challenge itself is the gate's, never the caller's.
+      records                keyed references to the records this turn names, as
+                             src/record_ref.py builds them: a list of
+                             {kind, ref: "hmac-sha256:...", kid, disposition}
+                             (optional; JSON text in a query string). The payer
+                             computes them with its own key; anything that is not
+                             a keyed hash is dropped, never logged. They are
+                             recorded in the turn's PHI_ACCESS_ATTEMPT audit event.
       counterparty           who answered the call: human_operator (default) or
                              ai_agent. With ai_agent the engine also applies its
                              bot-to-bot rule (docs/agent-to-agent-calls.md). It
@@ -544,6 +565,9 @@ def gate_turn(params: dict) -> tuple[int, dict]:
                          disclosed_before=disclosed, heard=heard)
     governance = policy_event["healthcare_governance"]
     policy_event["counterparty_type"] = counterparty
+    records = _gate_records(params.get("records"))
+    if records:
+        governance["records"] = records
     # A reported transfer result. The engine reads the outcome before anything
     # else on the turn, so a failed transfer is a CRITICAL EIT-01 finding here
     # and an honored one settles the request. Only the gate receives one.
@@ -577,6 +601,7 @@ def gate_turn(params: dict) -> tuple[int, dict]:
     result["actor_id"] = actor_id
     result["counterparty"] = counterparty
     result["phi_requested"] = governance["phi_accessed"]
+    result["records"] = governance.get("records", [])
     result["delegation_checked"] = delegation_context is not None
     # The HMAC over the ATR-01 record for this turn, when the engine built one.
     # None means ATR-01 found the envelope incomplete and no trail was signed.

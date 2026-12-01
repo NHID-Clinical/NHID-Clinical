@@ -22,7 +22,9 @@ It refuses a pack in which any text file contains:
 * a run of ``OVERLAP_WORDS`` consecutive words from any input transcript field;
 * a raw ``session_id``, or an identifier-like token from the input text
   (letters and digits mixed, 6+ characters: member numbers, claim numbers);
-* an SSN-like number, a slash-format date, a phone number, or an email address.
+* an SSN-like number, a slash-format date, a phone number, or an email address;
+* a keyed record reference (``hmac-sha256:...``, src/record_ref.py), which
+  links calls about the same member and stays on the payer's machine.
 
 It is a pattern-and-overlap check, **not de-identification** under HIPAA's Safe
 Harbor or Expert Determination methods. It cannot recognise a name, or an
@@ -59,6 +61,10 @@ PATTERNS = {
     "slash-format date": re.compile(r"\b\d{1,2}/\d{1,2}/\d{2,4}\b"),
     "phone number": re.compile(r"(?<![\w.])(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b"),
     "email address": re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"),
+    # A keyed record reference (src/record_ref.py) is pseudonymous, not
+    # de-identified: it links calls about the same member. It stays on the
+    # payer's machine, so a pack that carries one is refused.
+    "record reference": re.compile(r"hmac-sha256:[0-9a-f]{16,}"),
 }
 
 PACK_STATEMENT = (

@@ -380,6 +380,51 @@
           },
           "description": "PHI categories accessed during this interaction. HIPAA-aligned systems MUST populate this field."
         },
+        "records": {
+          "$comment": "Which records this turn named or released, as keyed references (src/record_ref.py). Pseudonymous, not de-identified: a value derived from an identifier is not a 45 CFR 164.514(c) re-identification code. Treat as PHI.",
+          "type": "array",
+          "description": "Optional. One entry per record (member, claim or authorization) the turn named. ref is HMAC-SHA256 under the payer's own key over \"<kind>:<normalized id>\"; never the identifier itself. disposition is asked (named, nothing released) or released (the payer's answer disclosed it).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "ref",
+              "disposition"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "member",
+                  "claim",
+                  "authorization"
+                ]
+              },
+              "ref": {
+                "type": "string",
+                "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+              },
+              "kid": {
+                "type": "string",
+                "description": "Which payer key produced ref, so lookups survive key rotation."
+              },
+              "alg": {
+                "type": "string",
+                "enum": [
+                  "HMAC-SHA256"
+                ]
+              },
+              "disposition": {
+                "type": "string",
+                "enum": [
+                  "asked",
+                  "released"
+                ]
+              }
+            }
+          }
+        },
         "transcription_attestation": {
           "type": "object",
           "description": "Optional. What is known about the accuracy of the transcription path that produced this event's text. NHID-Clinical evaluates transcripts and does not establish ASR accuracy itself, so findings are valid only to this precision. Absent means unattested.",
