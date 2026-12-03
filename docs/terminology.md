@@ -35,6 +35,13 @@
 
 ## Core concepts
 
+- **Legal hold** — a session whose audit events must not be pruned, whatever their
+  age, until the hold is released (`AuditStore.place_hold`, `POST` and `DELETE
+  /v1/audit/hold/{session_id}`). Placing and releasing it are signed `LEGAL_HOLD`
+  events in that session's chain, so the hold is evidence too. It sits on top of
+  the retention period (`AUDIT_RETENTION_DAYS`, six years by default,
+  `src/audit_retention.py`). Detail inside ATR-01, not a control.
+
 - **Record reference** — which member, claim or authorization a call turn named or
   released, written as a keyed hash: HMAC-SHA256 under the payer's own key over
   `"<kind>:<normalized id>"` (`src/record_ref.py`), with a `disposition` of `asked`

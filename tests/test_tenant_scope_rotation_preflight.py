@@ -248,6 +248,7 @@ def _fully_configured(monkeypatch, tmp_path):
     monkeypatch.setenv("AUDIT_SECRET_KEY_B64", b64(NEW_EVENT))
     monkeypatch.setenv("AUDIT_ANCHOR_PATH", str(tmp_path / "anchor" / "prod.anchor"))
     monkeypatch.setenv("AUDIT_ANCHOR_KEY_B64", b64(NEW_ANCHOR))
+    monkeypatch.setenv("AUDIT_RETENTION_DAYS", "2190")
 
 
 @pytest.mark.parametrize("mode", ["staging", "production"])

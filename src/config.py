@@ -43,7 +43,7 @@ class AuditStoreConfig:
     sqlite_path: Optional[str] = None  # /data/audit_events.db for sqlite
     dynamodb_table: Optional[str] = None  # audit-events for dynamodb
     dynamodb_region: Optional[str] = None  # us-east-1 for dynamodb
-    retention_days: int = 90  # Default TTL for audit events
+    retention_days: int = 2190  # Six years; see src/audit_retention.py
 
 
 @dataclass(frozen=True)
@@ -145,6 +145,12 @@ def load_config() -> NHIDConfig:
     except ValueError:
         raise ValueError(f"Invalid AUDIT_STORE_TYPE: {store_type_str}")
 
+    # Retention: six years by default, at least one year unless overridden,
+    # and an explicit setting in production (src/audit_retention.py).
+    from src.audit_retention import retention_days_from_env
+    retention_days = retention_days_from_env(
+        strict=deployment_mode == DeploymentMode.PRODUCTION)
+
     if store_type == AuditStoreType.SQLITE:
         sqlite_path = _get_env("AUDIT_STORE_PATH", "/data/audit_events.db")
         # Validate path is writable in production
@@ -157,14 +163,14 @@ def load_config() -> NHIDConfig:
         audit_store = AuditStoreConfig(
             store_type=store_type,
             sqlite_path=sqlite_path,
-            retention_days=int(_get_env("AUDIT_RETENTION_DAYS", "90"))
+            retention_days=retention_days
         )
     elif store_type == AuditStoreType.DYNAMODB:
         audit_store = AuditStoreConfig(
             store_type=store_type,
             dynamodb_table=_get_env("AUDIT_DYNAMODB_TABLE", "audit-events"),
             dynamodb_region=_get_env("AUDIT_DYNAMODB_REGION", "us-east-1"),
-            retention_days=int(_get_env("AUDIT_RETENTION_DAYS", "90"))
+            retention_days=retention_days
         )
     else:
         raise ValueError(f"Unsupported AUDIT_STORE_TYPE: {store_type}")

@@ -33,6 +33,8 @@ This checklist ensures NHID-Clinical is deployed securely across development, st
 - [ ] SQLite database file on encrypted volume
 - [ ] `AUDIT_ANCHOR_PATH` on **different storage** from `AUDIT_STORE_PATH`, append-only where the platform allows it (`chattr +a`, S3 Object Lock, WORM volume)
 - [ ] `AUDIT_ANCHOR_KEY_B64` set, different from `AUDIT_SECRET_KEY_B64`, and not readable by anything that can write the audit database
+- [ ] `AUDIT_RETENTION_DAYS` set explicitly (required in staging/production; default 2190, six years; under 365 refused unless `AUDIT_RETENTION_ALLOW_SHORT=1`). Six years tracks 45 CFR 164.316(b)(2) and the 45 CFR 160.414 enforcement window; Medicare Advantage plans with a ten-year duty (42 CFR 422.504(d)) set 3650. Your counsel sets the number; NHID only refuses to leave it unset
+- [ ] Legal-hold procedure written down: who may call `POST /v1/audit/hold/{session_id}` and `DELETE` it. A held session is never pruned
 - [ ] One writer process per anchor file (the anchor's lock is per process)
 - [ ] Database directory has restricted permissions (0755)
 - [ ] Database file has restricted permissions (0644)
@@ -84,7 +86,7 @@ This checklist ensures NHID-Clinical is deployed securely across development, st
 - [ ] CloudWatch Log Group created:
   ```bash
   aws logs create-log-group --log-group-name /nhid-clinical/audit
-  aws logs put-retention-policy --log-group-name /nhid-clinical/audit --retention-in-days 90
+  aws logs put-retention-policy --log-group-name /nhid-clinical/audit --retention-in-days 2192  # nearest CloudWatch value to six years; match AUDIT_RETENTION_DAYS
   ```
 - [ ] X-Ray tracing enabled for performance monitoring
 - [ ] DLQ (Dead Letter Queue) configured for failed events
@@ -125,7 +127,7 @@ This checklist ensures NHID-Clinical is deployed securely across development, st
   - [ ] Database latency spikes (Duration > 500ms)
 
 ### Logging Setup
-- [ ] CloudWatch Log Group retention set to 90 days
+- [ ] CloudWatch Log Group retention set to match `AUDIT_RETENTION_DAYS` (2192 days, the nearest CloudWatch value to the six-year default)
 - [ ] Log data encrypted at rest (default in AWS)
 - [ ] Log access restricted to security team
   ```bash

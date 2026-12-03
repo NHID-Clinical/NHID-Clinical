@@ -314,7 +314,7 @@ event.state_after        # State after event
 **Phase 2 (Planned)**:
 1. **Persistent storage** (S3, CloudWatch Logs, DynamoDB)
 2. **Cryptographic signing** for evidence integrity
-3. **7-year retention** policy implementation
+3. ~~**7-year retention** policy~~ Done differently: 6-year default (`AUDIT_RETENTION_DAYS`, `src/audit_retention.py`), explicit in staging/production, with legal holds and the gate's turns persisted (archive §19.42)
 4. **Automated auditing** workflows
 5. **Compliance export** (PDF, XML, JSON reports)
 6. **Event correlation** across distributed systems

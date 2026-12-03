@@ -89,6 +89,7 @@ class TestDeploymentModes:
         """Production mode should require keys and deny debug."""
         key = base64.b64encode(os.urandom(32)).decode()
         monkeypatch.setenv("DEPLOYMENT_MODE", "production")
+        monkeypatch.setenv("AUDIT_RETENTION_DAYS", "2190")
         monkeypatch.setenv("AUDIT_SECRET_KEY_B64", key)
         # tmp_path, not /tmp: production mode checks the parent exists, and
         # Windows has no /tmp.
@@ -101,6 +102,7 @@ class TestDeploymentModes:
     def test_production_requires_secret_key(self, monkeypatch, tmp_path):
         """Production mode should require AUDIT_SECRET_KEY_B64."""
         monkeypatch.setenv("DEPLOYMENT_MODE", "production")
+        monkeypatch.setenv("AUDIT_RETENTION_DAYS", "2190")
         monkeypatch.setenv("AUDIT_STORE_PATH", str(tmp_path / "audit.db"))
         monkeypatch.delenv("AUDIT_SECRET_KEY_B64", raising=False)
 
@@ -111,6 +113,7 @@ class TestDeploymentModes:
         """Production mode should reject DEBUG logging."""
         key = base64.b64encode(os.urandom(32)).decode()
         monkeypatch.setenv("DEPLOYMENT_MODE", "production")
+        monkeypatch.setenv("AUDIT_RETENTION_DAYS", "2190")
         monkeypatch.setenv("AUDIT_SECRET_KEY_B64", key)
         monkeypatch.setenv("LOG_LEVEL", "DEBUG")
         monkeypatch.setenv("AUDIT_STORE_PATH", str(tmp_path / "audit.db"))
@@ -144,6 +147,7 @@ class TestAuditStoreConfiguration:
         """DynamoDB store requires table and region."""
         key = base64.b64encode(os.urandom(32)).decode()
         monkeypatch.setenv("DEPLOYMENT_MODE", "production")
+        monkeypatch.setenv("AUDIT_RETENTION_DAYS", "2190")
         monkeypatch.setenv("AUDIT_STORE_TYPE", "dynamodb")
         monkeypatch.setenv("AUDIT_SECRET_KEY_B64", key)
         monkeypatch.setenv("AUDIT_DYNAMODB_TABLE", "audit-events")
@@ -156,19 +160,29 @@ class TestAuditStoreConfiguration:
 
     def test_retention_days_configurable(self, monkeypatch):
         """Retention days should be configurable."""
-        monkeypatch.setenv("AUDIT_RETENTION_DAYS", "30")
+        monkeypatch.setenv("AUDIT_RETENTION_DAYS", "3650")
         monkeypatch.delenv("AUDIT_SECRET_KEY_B64", raising=False)
 
         config = load_config()
-        assert config.audit_store.retention_days == 30
+        assert config.audit_store.retention_days == 3650
+
+    def test_production_needs_an_explicit_retention_period(self, monkeypatch, tmp_path):
+        """Production refuses to start without AUDIT_RETENTION_DAYS (archive §19.42)."""
+        monkeypatch.setenv("DEPLOYMENT_MODE", "production")
+        monkeypatch.setenv("AUDIT_STORE_PATH", str(tmp_path / "audit.db"))
+        monkeypatch.setenv("AUDIT_SECRET_KEY_B64", base64.b64encode(b"k" * 32).decode())
+        monkeypatch.delenv("AUDIT_RETENTION_DAYS", raising=False)
+
+        with pytest.raises(ValueError, match="AUDIT_RETENTION_DAYS"):
+            load_config()
 
     def test_retention_days_default(self, monkeypatch):
-        """Retention days should default to 90."""
+        """Retention defaults to six years (archive §19.42; it was 90 days)."""
         monkeypatch.delenv("AUDIT_RETENTION_DAYS", raising=False)
         monkeypatch.delenv("AUDIT_SECRET_KEY_B64", raising=False)
 
         config = load_config()
-        assert config.audit_store.retention_days == 90
+        assert config.audit_store.retention_days == 2190
 
 
 class TestLoggingConfiguration:
@@ -239,6 +253,7 @@ class TestAWSConfiguration:
         """Production should not use LocalStack endpoint."""
         key = base64.b64encode(os.urandom(32)).decode()
         monkeypatch.setenv("DEPLOYMENT_MODE", "production")
+        monkeypatch.setenv("AUDIT_RETENTION_DAYS", "2190")
         monkeypatch.setenv("AUDIT_SECRET_KEY_B64", key)
         monkeypatch.setenv("AUDIT_STORE_PATH", str(tmp_path / "audit.db"))
         monkeypatch.delenv("AWS_ENDPOINT_URL", raising=False)
@@ -317,6 +332,7 @@ class TestConfigurationIntegration:
         """Production mode should require all security settings."""
         key = base64.b64encode(os.urandom(32)).decode()
         monkeypatch.setenv("DEPLOYMENT_MODE", "production")
+        monkeypatch.setenv("AUDIT_RETENTION_DAYS", "2190")
         monkeypatch.setenv("AUDIT_SECRET_KEY_B64", key)
         monkeypatch.setenv("AUDIT_STORE_TYPE", "dynamodb")
         monkeypatch.setenv("AUDIT_DYNAMODB_TABLE", "audit-events")

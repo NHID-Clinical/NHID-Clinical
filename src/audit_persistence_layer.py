@@ -102,7 +102,7 @@ class AuditPersistenceManager:
                 payload=payload,
                 previous_event_id=event.previous_event_id,
                 evidence_hash=event.evidence_hash,
-                retention_days=90,  # Default retention
+                # The store's configured retention (six years by default).
             )
         except Exception:
             return False

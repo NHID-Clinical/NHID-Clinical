@@ -4,13 +4,15 @@ claim or authorization number, without the number ever being in the evidence.
 
     python scripts/record_lookup.py --claim 9921-0417 evidence/
     python scripts/record_lookup.py --member RVD-204-7731 traces/*.json bundles/
+    python scripts/record_lookup.py --claim 9921-0417 --db /data/audit_events.db
 
 The identifier is turned into keyed references with the payer's record
 reference key (NHID_RECORD_REF_KEY_B64, plus any NHID_RECORD_REF_KEYS_RETIRED
 so lookups survive a rotation) and matched against the references in the
 files: NHID traces (`healthcare_governance.records`, `records`), FHIR
 AuditEvent bundles (`entity.what.identifier`) and ATR-01 audit reports
-(`record_refs`). Run it on the payer's own machine; the key never leaves it.
+(`record_refs`), and, with `--db`, the audit store itself, where the gate
+keeps every turn (refused ones included) for its retention period. Run it on the payer's own machine; the key never leaves it.
 
 Prints one line per match: file, session, record kind, disposition. Prints no
 identifier from the files (there are none to print) and never prints the key.
@@ -24,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sqlite3
 import sys
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Tuple
@@ -82,8 +85,12 @@ def main(argv: List[str] | None = None) -> int:
     who.add_argument("--member")
     who.add_argument("--claim")
     who.add_argument("--authorization")
-    ap.add_argument("paths", nargs="+", help="evidence files or directories (*.json)")
+    ap.add_argument("paths", nargs="*", help="evidence files or directories (*.json)")
+    ap.add_argument("--db", action="append", default=[],
+                    help="an NHID audit store (SQLite, AUDIT_STORE_PATH); repeatable")
     args = ap.parse_args(argv)
+    if not args.paths and not args.db:
+        ap.error("give evidence paths, --db, or both")
 
     kind, raw = next((k, v) for k, v in (("member", args.member), ("claim", args.claim),
                                          ("authorization", args.authorization)) if v)
@@ -110,6 +117,25 @@ def main(argv: List[str] | None = None) -> int:
         for session, ref, disposition in found:
             if ref in wanted:
                 matches.add((str(path), session or "-", disposition or "-", wanted[ref]))
+
+    for db in args.db:
+        try:
+            conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+            rows = conn.execute("SELECT session_id, payload FROM audit_events").fetchall()
+            conn.close()
+        except sqlite3.Error as exc:
+            print(f"could not read audit store {db}: {exc}", file=sys.stderr)
+            return 2
+        for session_id, payload in rows:
+            try:
+                doc = json.loads(payload)
+            except (TypeError, ValueError):
+                continue
+            found = []
+            _walk(doc, session_id, found)
+            for _, ref, disposition in found:
+                if ref in wanted:
+                    matches.add((str(db), session_id, disposition or "-", wanted[ref]))
 
     for path, session, disposition, kid in sorted(matches):
         print(f"{path}\tsession={session}\t{kind}\t{disposition}\tkey={kid}")
