@@ -48,10 +48,10 @@ this block is current and the entry is history.
 
 | Fact | Value | Source of truth |
 |---|---|---|
-| `UNIT_PUBLISHED` | **2679** | `scripts/validate_ci.py` — published reference, **not** a CI gate |
+| `UNIT_PUBLISHED` | **2697** | `scripts/validate_ci.py` — published reference, **not** a CI gate |
 | `SKIP_EXPECTED` | **0** | `scripts/validate_ci.py` |
 | `XFAIL_EXPECTED` | **0** | `scripts/validate_ci.py` |
-| Suite, API running | **2679 passed, 0 skipped, 0 xfailed** | `python -m pytest tests/ -q` |
+| Suite, API running | **2697 passed, 0 skipped, 0 xfailed** | `python -m pytest tests/ -q` |
 | Suite, no API | **1192 passed, 21 skipped** | the same command with nothing on :8000 | <!-- drift-ok: no-API measurement, legitimately not the published count -->
 | Collected | **1222** across **68** files | `pytest --collect-only -q` |
 | TypeScript middleware | **66 passed**, 4 suites | `npm ci && npx jest --runInBand` in `middleware/` — separate suite, **not** in `UNIT_PUBLISHED`; re-derived 2026-10-16 |
@@ -1522,7 +1522,7 @@ git clone https://github.com/NHID-Clinical/NHID-Clinical.git
 cd NHID-Clinical
 pip install -r requirements.txt
 python -m pytest tests/ -v
-# Expected: 2679 passed, 0 skipped, 0 xfailed — with the API running.
+# Expected: 2697 passed, 0 skipped, 0 xfailed — with the API running.
 # Without a server on :8000, 1192 pass and 21 skip (the integration tests). Measured 2026-10-16.
 ```
 
@@ -1793,7 +1793,7 @@ As of 2026-10-16 (`main`):
 
 > Know who your AI voice agents are before they exchange healthcare operations data.
 > NHID-Clinical is an open, testable control and evidence layer for provider-to-payer AI calls.
-> 5 controls · 2679 passing tests · machine-readable traces · open implementation
+> 5 controls · 2697 passing tests · machine-readable traces · open implementation
 
 The earlier line — "A voluntary behavioral baseline … 4 controls. 5 tests. One live API. No signup
 required." — is history; it predates ATR-01 being counted as the fifth control.
@@ -1823,7 +1823,7 @@ Expected response:
 
 ```markdown
 [![CI](https://github.com/NHID-Clinical/NHID-Clinical/actions/workflows/ci.yml/badge.svg)](...)
-[![Tests](https://img.shields.io/badge/python%20tests-2679%20passing-brightgreen)](...)
+[![Tests](https://img.shields.io/badge/python%20tests-2697%20passing-brightgreen)](...)
 [![Version](https://img.shields.io/badge/version-v1.3-0b6ebc)](...)
 [![Code](https://img.shields.io/badge/code-Apache--2.0-lightgrey)](...)
 [![Spec](https://img.shields.io/badge/spec%20%26%20docs-CC%20BY%204.0-lightgrey)](...)
@@ -2491,6 +2491,40 @@ binding constraint is not a missing capability.
 
 The gating item is recorded in §20.1 as the top priority, above every technical item, because it is
 not a technical item.
+
+### 19.42 Audit evidence is kept six years by default, with legal holds — 2026-12-03
+
+Asked publicly how long we keep the logs of refused calls, the honest answer was: 90 days by
+default (`AUDIT_RETENTION_DAYS`, `AuditStore.write_event`), while the audit event spec said "7
+years minimum". And the gate's per-turn trail, which now carries the record an impersonator
+asked about (§19.41), was not persisted at all.
+
+Research (checked 2026-12-01): HIPAA sets no retention period for raw audit logs; 45 CFR
+164.312(b) requires the controls, not a period. 45 CFR 164.316(b)(2) keeps required
+documentation six years, and 45 CFR 160.414 (42 U.S.C. 1320a-7a(c)(1)) gives OCR six years to
+bring a civil money penalty. Medicare Advantage organizations keep records ten years (42 CFR
+422.504(d)). IBM's 2025 Cost of a Data Breach report puts healthcare breaches at 279 days to
+identify and contain, so 90 days could delete the evidence before the breach was known.
+
+Decided:
+- **Default six years** (2190 days, `src/audit_retention.py`), used by `AuditStore`, the
+  config loader and the persistence layer; nothing hardcodes 90 any more.
+- **At least one year** unless `AUDIT_RETENTION_ALLOW_SHORT=1`: a short period has to be a
+  decision. Non-numbers and non-positive values are refused.
+- **Explicit in strict modes**: staging and production refuse the audit routes (503, and
+  preflight) and `load_config()` refuses production without `AUDIT_RETENTION_DAYS`.
+- **The gate keeps its turns**: with `AUDIT_STORE_PATH` set, each `/v1/gate/turn` appends a
+  store-signed `GATE_TURN` event under `_gate/<session_id>` (a prefix no tenant id can take),
+  refused turns included, carrying the keyed record references. The response says
+  `persisted`: true, false (logged) or null (no store). The decision never waits on it, so
+  the gate gains no new failure mode. `scripts/record_lookup.py --db` searches the store.
+- **Legal holds**: `place_hold`/`release_hold` and `POST`/`DELETE /v1/audit/hold/{session_id}`.
+  Pruning skips held sessions; each hold and release is a signed `LEGAL_HOLD` event.
+- **Wording**: the spec's "7 years" became the six-year default with its reasons, and
+  "configurable default, not a compliance determination" (`docs/claim-boundaries.md`).
+
+`tests/test_config.py::test_retention_days_default` changed from 90 to 2190 with this entry.
+No control, outcome or pinned baseline moves.
 
 ### 19.41 The audit trail now says whose record, by keyed reference — 2026-11-30
 

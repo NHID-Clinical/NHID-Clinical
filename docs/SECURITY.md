@@ -40,7 +40,7 @@ This document describes the security architecture, threat model, and mitigations
 - **Storage**: SQLite database with ACID compliance
 - **Schema**: Three tables (audit_events, audit_sessions, verification_records)
 - **Access Control**: File system permissions (0644 for DB file, 0755 for directory)
-- **Retention**: Per-event TTL with automatic cleanup
+- **Retention**: Per-event TTL, six years by default (`AUDIT_RETENTION_DAYS=2190`, at least one year unless `AUDIT_RETENTION_ALLOW_SHORT=1`, required in staging/production); sessions under legal hold are never pruned
 
 #### Implementation
 ```python
@@ -63,7 +63,7 @@ This document describes the security architecture, threat model, and mitigations
 
 #### Threat Coverage
 - **Write Once**: Unique constraint on event_id prevents overwrites
-- **Deletion**: TTL-based automatic cleanup (configurable retention_days)
+- **Deletion**: TTL-based automatic cleanup after the retention period (six years by default), skipped for sessions under legal hold
 - **Corruption**: SQLite ACID compliance; journal mode provides crash recovery
 - **Unauthorized Access**: File system ACL enforces read/write restrictions
 - **Data Exposure**: SQLite file must be on encrypted filesystem in production
@@ -150,7 +150,7 @@ Production:
 | **Key Compromise** | Attacker obtains secret key, signs fake events | Critical | Secrets Manager in production; key rotation plan (Phase 6B) |
 | **Unauthorized Write** | Attacker bypasses code and writes directly to database | High | Event ID uniqueness constraint; API layer validation |
 | **Unauthorized Read** | Attacker reads audit database | High | File system ACL; encryption at rest (Phase 6B) |
-| **Deletion** | Attacker deletes events to hide violations | Medium | TTL-based retention; cannot delete before expiry |
+| **Deletion** | Attacker deletes events to hide violations | Medium | TTL-based retention (six years by default); legal holds; an external anchor, when configured, catches deletion before expiry |
 | **DoS: Event Spam** | Attacker writes unlimited events to consume storage | Medium | Rate limiting (Phase 6B); storage quotas |
 | **Dropped Events** | Network failure during write | Low | Retry logic; transaction rollback (handled by SQLite) |
 | **Unrelated Vulnerabilities** | XSS, SQL injection in other components | Medium | API layer validates input; parametrized queries |

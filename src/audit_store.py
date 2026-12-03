@@ -48,6 +48,7 @@ from src.audit_anchor import (
     ERR_AUDIT_ANCHOR_INVALID,  # noqa: F401  (re-exported for callers)
 )
 from src.audit_integrity import AuditIntegrity
+from src.audit_retention import DEFAULT_RETENTION_DAYS
 
 logger = logging.getLogger(__name__)
 
@@ -81,6 +82,11 @@ class AuditStoreUnavailable(Exception):
     """
 
 
+# Appended to the prune queries: a session under legal hold keeps every event.
+_NOT_HELD = ("AND session_id NOT IN "
+             "(SELECT session_id FROM legal_holds WHERE released_at IS NULL) ")
+
+
 class AuditStore:
     """SQLite-based persistent audit event storage."""
 
@@ -90,6 +96,7 @@ class AuditStore:
         secret_key: Optional[bytes] = None,
         anchor=None,
         retired_keys=(),
+        retention_days: int = DEFAULT_RETENTION_DAYS,
     ):
         """Initialize audit store.
 
@@ -99,8 +106,14 @@ class AuditStore:
             anchor: optional ``FileAuditAnchor`` kept outside ``db_path``
             retired_keys: earlier signing keys, which verify events written
                 before a rotation and never sign
+            retention_days: how long an event is kept when the writer does not
+                say (``src.audit_retention``; six years by default)
         """
         self.db_path = db_path
+        self.retention_days = int(retention_days)
+        # Read-chain-sign-write must be one step, or two appenders could both
+        # chain to the same predecessor.
+        self._append_lock = threading.Lock()
         self.anchor = anchor
         if anchor is not None and os.path.abspath(anchor.path) == os.path.abspath(db_path):
             raise ValueError("the audit anchor must not be the database it anchors")
@@ -188,7 +201,7 @@ class AuditStore:
                     event_count INTEGER DEFAULT 0,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     closed_at TIMESTAMP,
-                    retention_days INTEGER DEFAULT 90
+                    retention_days INTEGER DEFAULT 2190
                 )
                 """
             )
@@ -204,6 +217,19 @@ class AuditStore:
                     error_message TEXT,
                     event_count INTEGER,
                     FOREIGN KEY (session_id) REFERENCES audit_sessions(session_id)
+                )
+                """
+            )
+
+            # Legal holds: a held session is never pruned, whatever its age.
+            # released_at NULL means the hold is in force.
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS legal_holds (
+                    session_id TEXT PRIMARY KEY,
+                    reason TEXT NOT NULL,
+                    placed_at TEXT NOT NULL,
+                    released_at TEXT
                 )
                 """
             )
@@ -235,7 +261,7 @@ class AuditStore:
         payload: dict,
         previous_event_id: Optional[str] = None,
         evidence_hash: Optional[str] = None,
-        retention_days: int = 90,
+        retention_days: Optional[int] = None,
     ) -> bool:
         """Write an audit event to persistent storage.
 
@@ -249,11 +275,13 @@ class AuditStore:
             payload: Event payload (dict)
             previous_event_id: ID of previous event for chain linking
             evidence_hash: Cryptographic signature (optional)
-            retention_days: TTL for this event (default 90 days)
+            retention_days: TTL for this event (default: the store's, six years)
 
         Returns:
             True if write succeeded, False otherwise
         """
+        if retention_days is None:
+            retention_days = self.retention_days
         with self._write_lock:
             return self._write_event_locked(
                 event_id, session_id, event_type, timestamp, agent_id,
@@ -618,11 +646,13 @@ class AuditStore:
 
                 cursor.execute(
                     "SELECT session_id, COUNT(*) FROM audit_events "
-                    "WHERE expires_at < datetime('now') GROUP BY session_id"
+                    "WHERE expires_at < datetime('now') " + _NOT_HELD +
+                    "GROUP BY session_id"
                 )
                 pruned = {row[0]: int(row[1]) for row in cursor.fetchall()}
 
-                cursor.execute("DELETE FROM audit_events WHERE expires_at < datetime('now')")
+                cursor.execute(
+                    "DELETE FROM audit_events WHERE expires_at < datetime('now') " + _NOT_HELD)
                 count = cursor.rowcount
 
                 # Retention is not tampering: lower the declared count by what
@@ -659,6 +689,80 @@ class AuditStore:
                     kind=KIND_PRUNE,
                 )
         return count
+
+    def append(self, session_id: str, event_type: str, agent_id: str,
+               organization_id: str, payload: dict,
+               timestamp: Optional[str] = None):
+        """Sign ``payload`` with this store's key, chain it to the session's last
+        event and write it. Returns ``(landed, event_id)``.
+
+        For callers that have no engine-signed event of their own: the
+        ``/v1/audit/log`` route, the gate's per-turn record and legal holds.
+        Because the store signs, ``verify_chain`` checks exactly what it wrote.
+        """
+        import uuid
+        from datetime import timezone
+        timestamp = timestamp or datetime.now(timezone.utc).isoformat()
+        with self._append_lock:
+            prior = self.query_events(session_id=session_id, limit=10000)
+            previous = prior[-1]["event_id"] if prior else None
+            event_id = str(uuid.uuid4())
+            evidence = self._integrity.sign_event(
+                event_id, timestamp, event_type, payload, previous)
+            landed = self.write_event(
+                event_id=event_id, session_id=session_id, event_type=event_type,
+                timestamp=timestamp, agent_id=agent_id,
+                organization_id=organization_id, payload=payload,
+                previous_event_id=previous, evidence_hash=evidence,
+            )
+        return landed, event_id
+
+    def place_hold(self, session_id: str, reason: str, organization_id: str,
+                   placed_by: str = "api") -> bool:
+        """Put a session under legal hold: ``cleanup_expired`` skips it until
+        ``release_hold``. The hold is itself recorded as a signed
+        ``LEGAL_HOLD`` event in the session's chain."""
+        from datetime import timezone
+        if not reason or not reason.strip():
+            raise ValueError("a legal hold needs a reason")
+        now = datetime.now(timezone.utc).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO legal_holds (session_id, reason, placed_at, released_at) "
+                "VALUES (?, ?, ?, NULL) ON CONFLICT(session_id) DO UPDATE SET "
+                "reason = excluded.reason, placed_at = excluded.placed_at, released_at = NULL",
+                (session_id, reason.strip(), now))
+            conn.commit()
+        landed, _ = self.append(session_id, "LEGAL_HOLD", placed_by, organization_id,
+                                {"hold": "placed", "reason": reason.strip(), "at": now},
+                                timestamp=now)
+        return landed
+
+    def release_hold(self, session_id: str, organization_id: str,
+                     released_by: str = "api") -> bool:
+        """End a legal hold. Returns False when no hold was in force."""
+        from datetime import timezone
+        now = datetime.now(timezone.utc).isoformat()
+        with self._connect() as conn:
+            cur = conn.execute(
+                "UPDATE legal_holds SET released_at = ? "
+                "WHERE session_id = ? AND released_at IS NULL", (now, session_id))
+            conn.commit()
+            if cur.rowcount == 0:
+                return False
+        landed, _ = self.append(session_id, "LEGAL_HOLD", released_by, organization_id,
+                                {"hold": "released", "at": now}, timestamp=now)
+        return landed
+
+    def holds(self, active_only: bool = True) -> list:
+        """Legal holds, newest first."""
+        sql = "SELECT session_id, reason, placed_at, released_at FROM legal_holds"
+        if active_only:
+            sql += " WHERE released_at IS NULL"
+        with self._connect() as conn:
+            rows = conn.execute(sql + " ORDER BY placed_at DESC").fetchall()
+        return [{"session_id": r[0], "reason": r[1], "placed_at": r[2],
+                 "released_at": r[3]} for r in rows]
 
     def close_session(self, session_id: str) -> bool:
         """Mark a session as closed.

@@ -1,4 +1,5 @@
 """Lambda handler for the NHID Clinical conformance check API."""
+import logging
 import json
 import os
 import re
@@ -16,6 +17,8 @@ from src.nhid_policy_engine_v1 import (  # noqa: E402
 )
 from src.nhid_network_resilience import retry_with_backoff  # noqa: E402
 from src.dbc01_review_routing import should_route_to_review  # noqa: E402
+
+logger = logging.getLogger(__name__)
 
 try:
     import httpx
@@ -608,7 +611,52 @@ def gate_turn(params: dict) -> tuple[int, dict]:
     trail = getattr(decision, "audit_trail", None)
     events = getattr(trail, "events", None) or []
     result["evidence_hash"] = getattr(events[-1], "evidence_hash", None) if events else None
+    result["persisted"] = _persist_gate_turn(session_id, actor_id, result)
     return 200, result
+
+
+# Gate sessions are stored under this prefix. Tenant ids cannot start with "_"
+# (nhid_api_auth._TENANT_ID), so a gate session never shares a chain with a
+# customer's /v1/audit/log session.
+GATE_AUDIT_PREFIX = "_gate"
+
+
+def _persist_gate_turn(session_id: str, actor_id: str, result: dict):
+    """Keep this turn's decision in the audit store, refused turns included.
+
+    The gate's ATR-01 trail used to live only in the response, so the record an
+    impersonator asked about was gone once the call ended. When AUDIT_STORE_PATH
+    is set, each turn is now appended to the signed, chained store (and kept for
+    its retention period, six years by default). Returns True when it landed,
+    False when a configured store refused it (logged), None when no store is
+    configured. The gate's decision never depends on this write.
+    """
+    if not (os.environ.get("AUDIT_STORE_PATH") or "").strip():
+        return None
+    payload = {
+        "turn_index": result.get("turn_index"),
+        "action": result.get("action"),
+        "allowed": result.get("allowed"),
+        "reason_code": result.get("reason_code"),
+        "phi_requested": result.get("phi_requested"),
+        "records": result.get("records") or [],
+        "counterparty": result.get("counterparty"),
+        "delegation_checked": result.get("delegation_checked"),
+        "engine_evidence_hash": result.get("evidence_hash"),
+    }
+    try:
+        import nhid_audit_export
+        store = nhid_audit_export.get_store()
+        with nhid_audit_export._log_lock:
+            landed, _ = store.append(
+                f"{GATE_AUDIT_PREFIX}/{session_id}", "GATE_TURN", actor_id,
+                GATE_AUDIT_PREFIX, payload)
+    except Exception as exc:  # noqa: BLE001 - reported, never raised into the call
+        logger.error("gate turn for session %r was not persisted: %s", session_id, exc)
+        return False
+    if not landed:
+        logger.error("gate turn for session %r was not persisted", session_id)
+    return bool(landed)
 
 
 def _handle_metrics_summary(event: dict) -> dict:

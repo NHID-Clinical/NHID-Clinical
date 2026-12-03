@@ -4,7 +4,7 @@
 **Status**: ✓ FINAL  
 **Version**: 1.0 (Frozen for v1.1 release)  
 **Governance**: Designed to support audit-control evidence under 45 CFR §164.312(b). Not a HIPAA compliance certification; see `docs/claim-boundaries.md`.  
-**Retention**: 7 years minimum (configurable to customer DPA)  
+**Retention**: 6 years by default (`AUDIT_RETENTION_DAYS=2190`), at least 1 year unless overridden, never pruned under legal hold; see Retention Policy  
 
 ---
 
@@ -203,7 +203,7 @@ Audit events enable:
 ```
 Log Group: /nhid-clinical/audit-trail
 Log Stream: {session_id}-{date}
-Retention: 7 years (configurable per customer DPA)
+Retention: match AUDIT_RETENTION_DAYS (2192 days, the nearest CloudWatch value to the six-year default)
 Immutability: Native AWS Logs append-only guarantee
 Tamper Detection: CloudTrail integration for log access audit
 Access Control: IAM policy restricts audit log reads to compliance role
@@ -212,7 +212,7 @@ Access Control: IAM policy restricts audit log reads to compliance role
 #### Option B: Amazon S3 (Object Lock)
 ```
 Bucket: nhid-audit-trail-{environment}
-Object Lock Mode: GOVERNANCE (7-year retention, immutable)
+Object Lock Mode: GOVERNANCE (retention matching AUDIT_RETENTION_DAYS; legal hold for held sessions)
 Partitioning: s3://nhid-audit-trail/{yyyy}/{mm}/{dd}/{session_id}.jsonl
 Tamper Detection: S3 event notifications on read/delete attempts
 Access Control: Deny DeleteObject and PutObject ACL changes via bucket policy
@@ -231,15 +231,18 @@ Tamper Detection: Database access logs + transaction log verification
 
 ### Retention Policy
 
-**Minimum Retention**: 7 years from event creation  
-**Rationale**: HIPAA audit trail (45 CFR §164.312(b)) + statute of limitations for healthcare fraud
+**Default retention**: 6 years from event creation (`AUDIT_RETENTION_DAYS`, default 2190, `src/audit_retention.py`). Staging and production must set it explicitly; under 365 days is refused unless `AUDIT_RETENTION_ALLOW_SHORT=1`.
 
-**Storage Lifecycle**:
+**Why six years**: HIPAA sets no retention period for raw audit logs. 45 CFR §164.312(b) requires the audit controls, not a period. Two six-year clocks bear on them: §164.316(b)(2) keeps required documentation six years, and §160.414 gives OCR six years to bring a civil money penalty. Breaches are often found long after they happen, so evidence deleted after a few months may be gone before anyone asks whose record went to which caller. Plans with longer duties set a longer value: Medicare Advantage organizations keep records ten years under 42 CFR §422.504(d) (`AUDIT_RETENTION_DAYS=3650`). This is a configurable default, not a compliance determination; the covered entity's counsel sets the schedule.
+
+**Legal hold**: `POST /v1/audit/hold/{session_id}` (with a reason) keeps every event of a session past its retention period until `DELETE` releases it. Placing and releasing a hold are themselves signed `LEGAL_HOLD` events in the session's chain.
+
+**What is kept**: `/v1/audit/log` events, and, when `AUDIT_STORE_PATH` is set, one `GATE_TURN` event per gate turn, refused turns included, with the turn's keyed record references.
+
+**Storage Lifecycle** (suggested):
 - **0–1 year**: Hot storage (immediate query access for incidents)
-- **1–7 years**: Warm storage (annual compliance reviews, regulatory audits)
-- **7+ years**: Delete or archive per customer agreement
-
-**Compliance Note**: If customer DPA specifies longer retention (e.g., 10 years), honor customer requirement.
+- **1–6 years**: Warm storage (compliance reviews, regulatory inquiries)
+- **After the configured period**: pruned, unless under legal hold or the customer agreement says otherwise
 
 ### Tamper-Evidence Features
 
@@ -328,7 +331,7 @@ Generate compliance report or incident timeline
 - ✓ Record PHI access attempts per turn: which PHI fields were requested, whether the gate allowed them, and **which record** (member, claim or authorization) as a keyed reference, never the identifier (`PHI_ACCESS_ATTEMPT`, `src/record_ref.py`). Record references are off until the payer sets `NHID_RECORD_REF_KEY_B64`.
 - ✓ Record escalation outcomes (audit trail of human involvement)
 - ✓ Append-only storage (tamper-evident)
-- ✓ 7-year retention (meet minimum requirement)
+- ✓ Configurable retention, 6 years by default, with legal holds (a default, not a determination that it meets any particular requirement)
 - ✓ Access controls (restrict reads to compliance role)
 
 ### State Telehealth Requirements
@@ -497,7 +500,7 @@ Generate compliance report or incident timeline
 - ✓ Define audit event schema (this document)
 - ✓ Audit event generation in policy engine (synchronous)
 - ✓ Log to CloudWatch Logs (append-only)
-- ✓ Document retention policy (7 years)
+- ✓ Document retention policy (6-year default, explicit in staging/production, legal holds)
 - ✓ ATR-01 engine rule (implemented with HMAC-SHA256 signing and persistent storage)
 
 ### v1.2 (Phase 2)
@@ -524,7 +527,7 @@ Generate compliance report or incident timeline
 - HIPAA 45 CFR §164.312(b) — Audit Controls
 - ✓ State telehealth privacy laws (CA AB 375 reference)
 - ✓ Append-only immutability requirements
-- ✓ 7-year retention minimum
+- ✓ Configurable retention (6-year default) with legal holds
 
 **Recommendation**: Obtain legal review before customer DPA signature if state-specific requirements differ.
 

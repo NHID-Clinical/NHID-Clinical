@@ -20,6 +20,10 @@ Configuration (read per request, so a corrected environment needs no restart):
   and its own signing key. Required in staging/production; optional together in
   development. The anchor path must not be the database path, and the anchor
   key should not be the event key.
+* ``AUDIT_RETENTION_DAYS``: how long events are kept (``src/audit_retention.py``:
+  six years by default, at least one year unless ``AUDIT_RETENTION_ALLOW_SHORT=1``).
+  Required in staging/production. A session under legal hold
+  (``/v1/audit/hold/{session_id}``) is never pruned.
 * ``AUDIT_SECRET_KEYS_RETIRED_B64`` and ``AUDIT_ANCHOR_KEYS_RETIRED_B64``:
   optional, comma-separated base64 keys from before a rotation. They verify
   older events and checkpoints and never sign. A key may not be both current
@@ -36,7 +40,6 @@ import logging
 import os
 import tempfile
 import threading
-import uuid
 from datetime import datetime, timezone
 from typing import Dict, Optional, Tuple
 
@@ -46,6 +49,7 @@ from pydantic import BaseModel
 
 from nhid_api_auth import tenant_of
 from src.audit_anchor import FileAuditAnchor
+from src.audit_retention import RetentionConfigError, retention_days_from_env
 from src.audit_store import AuditStore, AuditStoreUnavailable
 from src.webhook_security import STRICT_MODES, deployment_mode
 
@@ -132,6 +136,10 @@ def get_store() -> AuditStore:
         ) if not value]
         if missing:
             raise _unavailable(", ".join(missing) + " unset")
+    try:
+        retention = retention_days_from_env(strict=strict)
+    except RetentionConfigError as exc:
+        raise _unavailable(str(exc))
     if bool(anchor_path) != bool(anchor_key):
         raise _unavailable("AUDIT_ANCHOR_PATH and AUDIT_ANCHOR_KEY_B64 must be set together")
     if secret is not None and secret in retired:
@@ -151,14 +159,14 @@ def get_store() -> AuditStore:
     if anchor_path and os.path.abspath(anchor_path) == os.path.abspath(path):
         raise _unavailable("AUDIT_ANCHOR_PATH must not be the audit database")
 
-    config = (path, secret, retired, anchor_path, anchor_key, anchor_retired)
+    config = (path, secret, retired, anchor_path, anchor_key, anchor_retired, retention)
     with _stores_lock:
         store = _stores.get(config)
         if store is None:
             anchor = (FileAuditAnchor(anchor_path, anchor_key, anchor_retired)
                       if anchor_path else None)
             store = AuditStore(db_path=path, secret_key=secret, anchor=anchor,
-                               retired_keys=retired)
+                               retired_keys=retired, retention_days=retention)
             _stores[config] = store
         return store
 
@@ -198,22 +206,44 @@ def log_audit_event(event: AuditEvent, request: Request):
 
     with _log_lock:
         try:
-            prior = store.query_events(session_id=scoped, limit=10000)
+            landed, event_id = store.append(
+                scoped, EVENT_TYPE, event.agent_id, tenant, entry,
+                timestamp=entry["timestamp"])
         except AuditStoreUnavailable as exc:
             raise HTTPException(status_code=503, detail=str(exc))
-        previous = prior[-1]["event_id"] if prior else None
-        event_id = str(uuid.uuid4())
-        evidence = store._integrity.sign_event(
-            event_id, entry["timestamp"], EVENT_TYPE, entry, previous)
-        landed = store.write_event(
-            event_id=event_id, session_id=scoped, event_type=EVENT_TYPE,
-            timestamp=entry["timestamp"], agent_id=event.agent_id,
-            organization_id=tenant, payload=entry,
-            previous_event_id=previous, evidence_hash=evidence,
-        )
     if not landed:
         raise HTTPException(status_code=503, detail="Audit event was not recorded durably")
     return {"logged": True, "timestamp": entry["timestamp"], "event_id": event_id}
+
+
+class HoldRequest(BaseModel):
+    reason: str
+
+
+@router.post("/v1/audit/hold/{session_id}")
+def place_legal_hold(session_id: str, body: HoldRequest, request: Request):
+    """Keep every event of this session past its retention period until the
+    hold is released. The hold is recorded in the session's signed chain."""
+    tenant = tenant_of(request)
+    if not body.reason.strip():
+        raise HTTPException(status_code=422, detail="A legal hold needs a reason")
+    store, scoped, _ = _events_for(request, session_id)
+    with _log_lock:
+        landed = store.place_hold(scoped, body.reason, tenant)
+    if not landed:
+        raise HTTPException(status_code=503, detail="Hold placed but not recorded durably in the chain")
+    return {"session_id": session_id, "held": True, "reason": body.reason.strip()}
+
+
+@router.delete("/v1/audit/hold/{session_id}")
+def release_legal_hold(session_id: str, request: Request):
+    tenant = tenant_of(request)
+    store, scoped, _ = _events_for(request, session_id)
+    with _log_lock:
+        released = store.release_hold(scoped, tenant)
+    if not released:
+        raise HTTPException(status_code=404, detail="No legal hold in force for session")
+    return {"session_id": session_id, "held": False}
 
 
 @router.get("/v1/audit/verify/{session_id}")
