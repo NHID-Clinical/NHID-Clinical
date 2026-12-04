@@ -89,6 +89,20 @@
       }
     },
     {
+      "id": "ai-caller-rules",
+      "fact": "No rule written specifically for AI agents calling payers about patients was found (checked 2026-12-04); HIPAA's general verification requirement (45 CFR 164.514(h)) applies; FCC 24-84 is a proposal; payers are writing their own AI-caller policies.",
+      "must_contain": {
+        "docs/validation/ai-caller-rules.md": ["164.514(h)", "not the\nsame as \"no rules apply\"", "FCC 24-84"],
+        "docs/NHID-Clinical-Playbook.md": ["Rules written for AI callers to payers: none found", "not adopted"],
+        "docs/payer-brief.md": ["Payers are already writing their own rules", "Knowledge, not authority"],
+        "docs/claim-boundaries.md": ["Must not say** \"unregulated\""]
+      },
+      "must_not_contain": {
+        "docs/payer-brief.md": ["no rules apply", "unregulated"],
+        "docs/NHID-Clinical-Playbook.md": ["the FCC requires AI callers to disclose"]
+      }
+    },
+    {
       "id": "audit-retention",
       "fact": "Audit evidence is kept six years by default (AUDIT_RETENTION_DAYS, explicit in staging/production, at least one year unless overridden); sessions under legal hold are never pruned; with a store configured the gate keeps every turn, refused ones included.",
       "must_contain": {
