@@ -912,8 +912,17 @@ Each verified against authoritative sources; verdicts in `claims-register.md` §
 | Instrument | Effective | What it establishes | What it does **not** establish |
 |---|---|---|---|
 | **California AB 2905** — Chapter 316, Statutes of 2024, amending Pub. Util. Code §2874 | **1 Jan 2025** | Covered automatic dialing-announcing devices must tell the called person when a prerecorded message uses an artificial voice | It reaches dialing-announcing devices delivering prerecorded messages. **It is not a general AI voice-agent disclosure law** and is not healthcare-specific |
+| **FCC 24-84** — proposed AI-call disclosure (NPRM) | Proposed Aug 2024; **not adopted** as of late 2026, per secondary sources | A *proposal* to define AI-generated calls and require callers to disclose them | Nothing binding: no FCC rule yet requires AI callers to disclose themselves. Status and sources: `docs/validation/ai-caller-rules.md` |
 | **FCC 24-17** — TCPA declaratory ruling | Adopted 2 Feb 2024, **released 8 Feb 2024** | A *declaratory ruling* that the TCPA's existing "artificial or prerecorded voice" already encompasses AI-generated voices, so such calls need prior express consent | It creates **no new rule** and no disclosure standard. It addresses calls **to consumers**; NHID-Clinical's scope is B2B provider–payer administrative calls |
 | **EU AI Act Art. 50(1)** — Regulation (EU) 2024/1689 | **2 Aug 2026** | People must be informed when interacting directly with an AI system, unless obvious in the circumstances. **Not deferred** by the 2026 Digital Omnibus | It does not specify how disclosure is verified, scoped, or evidenced on a call |
+
+> **Rules written for AI callers to payers: none found.** As of 2026-12-04 no federal
+> rule, state law or industry standard written specifically for an AI agent calling a
+> payer about a patient was found. HIPAA's general verification requirement
+> (45 CFR 164.514(h)) still applies, so never write "no rules apply". Payers are
+> writing their own: one refuses all automated callers, another disconnects bots that
+> cannot authenticate. Quotes, sources and what NHID-Clinical does with them:
+> `docs/validation/ai-caller-rules.md`.
 
 > **Article 50(2) is a different obligation on a different timetable.** It
 > requires machine-readable marking of synthetic content. The Digital Omnibus on

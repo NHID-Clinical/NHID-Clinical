@@ -2492,6 +2492,32 @@ binding constraint is not a missing capability.
 The gating item is recorded in §20.1 as the top priority, above every technical item, because it is
 not a technical item.
 
+### 19.43 What rules exist for AI callers to payers, checked — 2026-12-04
+
+Prompted by a meme (a rulebook with blank pages) that only works if it is true. Checked
+against primary sources where possible (`docs/validation/ai-caller-rules.md`):
+- 45 CFR 164.514(h) requires verifying the identity and authority of "a person"
+  requesting PHI; it does not mention automated callers;
+- FCC 24-17 (AI voices are "artificial") covers calls to consumers;
+- FCC 24-84 (AI-call disclosure) is a proposal, reported unadopted by secondary sources;
+- Texas TRAIGA and California AB 3030 cover providers' disclosure to patients;
+- no CAQH CORE, HL7 or WEDI standard for AI-agent identity on voice calls was found.
+
+Payers are writing their own: Fidelis Care refuses AI and automated callers (posted
+7/3/2024), and Cigna disconnects callers that cannot give a tax ID, call reason or member
+ID after "an increase in unapproved bot calls" (April 2026, read in a provider network's
+repost).
+
+Decided:
+- **The precise claim** is "nothing written specifically for AI callers was found",
+  never "no rules apply" (claim-boundaries row, surfaces fact `ai-caller-rules`).
+- **Payers are named only** by quoting their own public notices with links, never as
+  users or evaluators of NHID-Clinical.
+- **A knowledge gate (tax ID, member ID) is not authority.** The payer brief says so in
+  its "what a representative can verify" table. This adds no control or outcome.
+- **The meme image** is third-party cartoon art. It stays out of this repository and is
+  posted only from the maintainer's own accounts.
+
 ### 19.42 Audit evidence is kept six years by default, with legal holds — 2026-12-03
 
 Asked publicly how long we keep the logs of refused calls, the honest answer was: 90 days by
