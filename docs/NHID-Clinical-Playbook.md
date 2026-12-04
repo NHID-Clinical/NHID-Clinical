@@ -165,7 +165,7 @@ all four.
 | **Governance Evaluation Corpus** | Detection of labelled governance conditions across 25 scenarios / 55 turns | **23 of 32 = 71.9%**. False positives **0 of 5** compliant scenarios. **12 unexpected detections** on violation scenarios, reported separately | 2026-09-04 |
 | **Adversarial corpus** | Robustness against 40 deliberately hostile scenarios | See `safety/adversarial-testing-report.md` | — |
 
-**These are four different denominators.** 2697/2697 is a *test pass rate*, not
+**These are four different denominators.** 2698/2698 is a *test pass rate*, not
 a detection rate. 71.9% is a *detection rate*, not a test pass rate. Neither is
 an accuracy figure for the framework as a whole.
 
@@ -766,7 +766,7 @@ produce a number that describes nothing.
 
 | Body | Population | Question it answers |
 |---|---|---|
-| **Conformance suite** | 2697 tests | Does the implementation behave as specified? |
+| **Conformance suite** | 2698 tests | Does the implementation behave as specified? |
 | **Fabricate Battle-Test Corpus** | 550 real conversations, 127 compliant | Does it detect violations in real-world phrasing? |
 | **Governance Evaluation Corpus** | 25 scenarios, 55 turns | Does it detect labelled governance conditions? |
 | **Adversarial corpus** | 40 hostile scenarios | Does it survive deliberate evasion? |
@@ -796,9 +796,9 @@ detection rate and not an accuracy figure.
 
 | | |
 |---|---|
-| **Collected** | 2697 |
-| **Executed** | 2697 |
-| **Passed** | 2697 |
+| **Collected** | 2698 |
+| **Executed** | 2698 |
+| **Passed** | 2698 |
 | **Failed / skipped / xfailed / xpassed** | 0 / 0 / 0 / 0 |
 | **Verified** | fresh clone at `e68a65d`, fresh virtualenv, `requirements.txt` only, live API |
 
@@ -917,7 +917,7 @@ Each verified against authoritative sources; verdicts in `claims-register.md` §
 | **EU AI Act Art. 50(1)** — Regulation (EU) 2024/1689 | **2 Aug 2026** | People must be informed when interacting directly with an AI system, unless obvious in the circumstances. **Not deferred** by the 2026 Digital Omnibus | It does not specify how disclosure is verified, scoped, or evidenced on a call |
 
 > **Rules written for AI callers to payers: none found.** As of 2026-12-04 no federal
-> rule, state law or industry standard written specifically for an AI agent calling a
+> rule, state law or standards-body specification written for an AI agent calling a
 > payer about a patient was found. HIPAA's general verification requirement
 > (45 CFR 164.514(h)) still applies, so never write "no rules apply". Payers are
 > writing their own: one refuses all automated callers, another disconnects bots that
