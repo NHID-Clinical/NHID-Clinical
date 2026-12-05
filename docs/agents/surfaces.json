@@ -92,7 +92,7 @@
       "id": "ai-caller-rules",
       "fact": "No rule written specifically for AI agents calling payers about patients was found (checked 2026-12-04); HIPAA's general verification requirement (45 CFR 164.514(h)) applies; FCC 24-84 is a proposal; payers are writing their own AI-caller policies.",
       "must_contain": {
-        "docs/validation/ai-caller-rules.md": ["164.514(h)", "not the\nsame as \"no rules apply\"", "FCC 24-84"],
+        "docs/validation/ai-caller-rules.md": ["164.514(h)", "not the\nsame as \"no rules apply\"", "FCC 24-84", "Harvest, then impersonate", "does not screen calls to patients or the public"],
         "docs/NHID-Clinical-Playbook.md": ["Rules written for AI callers to payers: none found", "not adopted"],
         "docs/payer-brief.md": ["Payers are already writing their own rules", "Knowledge, not authority"],
         "docs/claim-boundaries.md": ["Must not say** \"unregulated\""]

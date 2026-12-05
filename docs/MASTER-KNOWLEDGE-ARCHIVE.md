@@ -2517,6 +2517,11 @@ Decided:
   its "what a representative can verify" table. This adds no control or outcome.
 - **The meme image** is third-party cartoon art. It stays out of this repository and is
   posted only from the maintainer's own accounts.
+- **Harvest, then impersonate.** Calls to patients that impersonate Medicare ("flex card
+  activation") collect the identifiers that a payer's knowledge check later accepts from
+  an impersonating caller-agent. The note records the chain and states that NHID-Clinical
+  evaluates only the payer-side step. It does not screen calls to patients or the public,
+  which is the reverse direction and outside the canonical model.
 
 ### 19.42 Audit evidence is kept six years by default, with legal holds — 2026-12-03
 

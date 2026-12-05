@@ -26,8 +26,32 @@ landscape, never as evidence of what NHID-Clinical does
 | FCC proposed AI-call disclosure | **Secondary only** for its status | "In August 2024 the FCC proposed defining AI-generated calls and requiring callers to disclose them (FCC 24-84). As of late 2026, secondary sources report no order adopting it." Do not write "the FCC requires AI callers to disclose". | Proposal: [Federal Register 2024-19028](https://www.federalregister.gov/documents/2024/09/10/2024-19028/implications-of-artificial-intelligence-technologies-on-protecting-consumers-from-unwanted-robocalls). Status: secondary sources citing the Fall 2025 Unified Agenda ("Next Action Undetermined"); confirm on the FCC docket before stating it more strongly |
 | State AI disclosure laws in health care | **Secondary only** for scope | "Texas (HB 149, TRAIGA, effective 1 January 2026) and California (AB 3030) require disclosure of AI use by health care providers to patients. Neither is written for an agent calling a payer." | Texas enrolled bill [HB00149F](https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm); California summaries. Read the section text before quoting either more closely |
 | Industry standard for AI-agent identity on voice calls | **Absent, not proven** | "We found no CAQH CORE, HL7 or WEDI specification for verifying an AI agent's identity on a payer voice call." | Searches, 2026-12-04 |
+| Calls impersonating Medicare to collect identifiers | **Secondary only** | "Medicare does not issue flex cards. Scam calls claiming to 'activate' a 'Medicare flex card' ask for personal information such as a Medicare number." Do not attribute it to CMS or the FTC until their own pages are read. | [AARP](https://www.aarp.org/money/scams-fraud/medicare-flex-card/), [HealthPartners](https://www.healthpartners.com/blog/is-medicare-flex-card-legitimate/); CMS fraud-awareness material ([PDF](https://www.cms.gov/files/document/medicare-oep-bootcamp-fraud-awareness.pdf)) not yet read in full |
 | A payer that refuses AI callers | **Confirmed** | "Fidelis Care's provider call center policy says it is 'unable to accept calls from Artificial Intelligence (AI) entities or other automated systems to verify claim status, obtain remittance information, or respond to any other inquiries,' and that its representatives 'may only engage with a live person to verify PHI.'" | [Fidelis Care provider news, posted 7/3/2024](https://fideliscare.org/Provider?id=948), read 2026-12-04 |
 | A payer that disconnects unauthenticated bots | **Confirmed in a repost** | "In April 2026 Cigna told providers it was 'seeing an increase in unapproved bot calls' reaching its provider service advocates 'without proper authentication', and that callers unable to give a tax ID, a call reason or a member ID would be disconnected." | Cigna provider notice, [reposted by Southwestern Health Resources, 20 Apr 2026](https://www.southwesternhealth.org/news/2026/04/20/cigna-healthcare-update-our-interactive-voice-response-ivr-phone-system); Cigna's own copy was not found |
+
+## Harvest, then impersonate
+
+The calls in this note and the calls NHID-Clinical evaluates are links in one chain:
+
+1. **Harvest.** A call to a patient or a family member, often impersonating Medicare or a
+   plan, collects identifiers: a date of birth, a member or Medicare number.
+2. **Impersonate.** A caller-agent phones the payer, claims to act for a provider, and
+   recites those identifiers.
+3. **Release.** A check that asks only for what a caller knows, such as a tax ID, a
+   member ID or a date of birth, accepts them, and eligibility or claim data goes out.
+
+Identifiers obtained in step 1 pass a knowledge check in step 3 because they are real.
+NHID-Clinical evaluates step 3 only:
+- DLG-01 asks for delegated authority, not knowledge;
+- PDX-01 denies the protected fields when that authority is missing;
+- ATR-01's record references show which member's record was asked about, refused
+  attempts included, so a review can find every call that named a member whose
+  identifiers were exposed.
+
+**NHID-Clinical does not screen calls to patients or the public.** That direction is
+outside the canonical model ([`../canonical-threat-model.md`](../canonical-threat-model.md)),
+and nothing in this note says NHID-Clinical would stop a harvesting call.
 
 ## What NHID-Clinical does with this
 
