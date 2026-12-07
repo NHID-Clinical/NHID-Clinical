@@ -89,6 +89,21 @@
       }
     },
     {
+      "id": "purpose-authority",
+      "fact": "NHID-Clinical's purpose leads with authority: one decision a payer makes on every AI call, may this agent receive this patient's information; disclosure first, delegated authority when a signed delegation is presented, evidence per call; it complements caller detection.",
+      "must_contain": {
+        "README.md": ["may this agent receive this patient's information?", "when the provider has issued a signed delegation"],
+        "docs/positioning.md": ["may this agent receive this", "disclosure ≠ verification ≠ authorization", "Next to caller detection and agent identity"],
+        "index.html": ["Knowing a patient&rsquo;s details isn&rsquo;t permission to hear them."],
+        "docs/payer-brief.md": ["is this bot allowed to hear about this patient"],
+        "docs/validation/competitive-landscape.md": ["vendor-reported", "on whose authority", "complementary"]
+      },
+      "must_not_contain": {
+        "README.md": ["It checks whether a calling agent says it is an AI before it asks for a patient's data."],
+        "index.html": ["AI callers should say they&rsquo;re automated before they ask a payer for patient data."]
+      }
+    },
+    {
       "id": "ai-caller-rules",
       "fact": "No rule written specifically for AI agents calling payers about patients was found (checked 2026-12-04); HIPAA's general verification requirement (45 CFR 164.514(h)) applies; FCC 24-84 is a proposal; payers are writing their own AI-caller policies.",
       "must_contain": {

@@ -20,6 +20,12 @@ not define a real-time handshake that lets a representative confirm, during a
 live call, that an automated caller holds delegated authority from the provider
 it names. Nothing in the current payer–provider phone workflow closes that gap.
 
+Caller detection is arriving: products now tell a payer whether a caller is a
+machine, and which known AI voice it is. That answers *is it a bot*. It does not
+answer *is this bot allowed to hear about this patient*, the authority question
+HIPAA's verification rule names (45 CFR 164.514(h)). Knowing a patient's details
+isn't permission to hear them. That second question is what NHID-Clinical works on.
+
 Payers are already writing their own rules, because nothing written for AI callers
 was found. One plan says it is "unable to accept calls from Artificial Intelligence
 (AI) entities or other automated systems." Another reported "an increase in
