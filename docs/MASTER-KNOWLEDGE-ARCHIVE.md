@@ -48,10 +48,10 @@ this block is current and the entry is history.
 
 | Fact | Value | Source of truth |
 |---|---|---|
-| `UNIT_PUBLISHED` | **2697** | `scripts/validate_ci.py` — published reference, **not** a CI gate |
+| `UNIT_PUBLISHED` | **2699** | `scripts/validate_ci.py` — published reference, **not** a CI gate |
 | `SKIP_EXPECTED` | **0** | `scripts/validate_ci.py` |
 | `XFAIL_EXPECTED` | **0** | `scripts/validate_ci.py` |
-| Suite, API running | **2697 passed, 0 skipped, 0 xfailed** | `python -m pytest tests/ -q` |
+| Suite, API running | **2699 passed, 0 skipped, 0 xfailed** | `python -m pytest tests/ -q` |
 | Suite, no API | **1192 passed, 21 skipped** | the same command with nothing on :8000 | <!-- drift-ok: no-API measurement, legitimately not the published count -->
 | Collected | **1222** across **68** files | `pytest --collect-only -q` |
 | TypeScript middleware | **66 passed**, 4 suites | `npm ci && npx jest --runInBand` in `middleware/` — separate suite, **not** in `UNIT_PUBLISHED`; re-derived 2026-10-16 |
@@ -1522,7 +1522,7 @@ git clone https://github.com/NHID-Clinical/NHID-Clinical.git
 cd NHID-Clinical
 pip install -r requirements.txt
 python -m pytest tests/ -v
-# Expected: 2697 passed, 0 skipped, 0 xfailed — with the API running.
+# Expected: 2699 passed, 0 skipped, 0 xfailed — with the API running.
 # Without a server on :8000, 1192 pass and 21 skip (the integration tests). Measured 2026-10-16.
 ```
 
@@ -1793,7 +1793,7 @@ As of 2026-10-16 (`main`):
 
 > Know who your AI voice agents are before they exchange healthcare operations data.
 > NHID-Clinical is an open, testable control and evidence layer for provider-to-payer AI calls.
-> 5 controls · 2697 passing tests · machine-readable traces · open implementation
+> 5 controls · 2699 passing tests · machine-readable traces · open implementation
 
 The earlier line — "A voluntary behavioral baseline … 4 controls. 5 tests. One live API. No signup
 required." — is history; it predates ATR-01 being counted as the fifth control.
@@ -1823,7 +1823,7 @@ Expected response:
 
 ```markdown
 [![CI](https://github.com/NHID-Clinical/NHID-Clinical/actions/workflows/ci.yml/badge.svg)](...)
-[![Tests](https://img.shields.io/badge/python%20tests-2697%20passing-brightgreen)](...)
+[![Tests](https://img.shields.io/badge/python%20tests-2699%20passing-brightgreen)](...)
 [![Version](https://img.shields.io/badge/version-v1.3-0b6ebc)](...)
 [![Code](https://img.shields.io/badge/code-Apache--2.0-lightgrey)](...)
 [![Spec](https://img.shields.io/badge/spec%20%26%20docs-CC%20BY%204.0-lightgrey)](...)
@@ -2491,6 +2491,67 @@ binding constraint is not a missing capability.
 
 The gating item is recorded in §20.1 as the top priority, above every technical item, because it is
 not a technical item.
+
+### 19.44 The purpose leads with authority, not disclosure — 2026-12-07
+
+Asked to make the purpose stronger and audit it against the competition. The audit
+(`docs/validation/competitive-landscape.md`; vendor figures are vendor-reported):
+- caller detection for payer lines now answers "is it a bot, and which known AI voice";
+- calling vendors win trust one payer at a time (dedicated lines);
+- general agent-identity work covers web and enterprise, and NIST's NCCoE project is
+  under way;
+- payers block bots or ask what the caller knows.
+
+Nobody was found answering, for a voice call to a payer, "may this agent receive this
+patient's information, and on whose authority", the question HIPAA 164.514(h) itself
+names. A purpose that leads with disclosure ("did the agent say it is an AI") stands
+where detection is strongest, and makes the project look like a weaker detector.
+
+Decided:
+- **The purpose leads with authority.** The README "What it is" line, the site H1
+  ("Knowing a patient's details isn't permission to hear them."), the meta description,
+  the positioning thesis and the payer brief all state one decision: may this agent
+  receive this patient's information. Disclosure is the first gate, delegated authority
+  the second, evidence the record. The spine is "disclosure ≠ verification ≠
+  authorization".
+- **Honest about the opt-in.** Wherever authority checking is described: "when the
+  provider has issued a signed delegation" (DLG-01 is opt-in).
+- **Complement, never competitor.** NHID-Clinical sits beside detection and agent
+  identity. Products are named only with their own announcements, and never as better,
+  replaced, or partners (claim-boundaries row, surfaces fact `purpose-authority`).
+
+No control, outcome or baseline moves.
+
+### 19.43 What rules exist for AI callers to payers, checked — 2026-12-04
+
+Prompted by a meme (a rulebook with blank pages) that only works if it is true. Checked
+against primary sources where possible (`docs/validation/ai-caller-rules.md`):
+- 45 CFR 164.514(h) requires verifying the identity and authority of "a person"
+  requesting PHI; it does not mention automated callers;
+- FCC 24-17 (AI voices are "artificial") covers calls to consumers;
+- FCC 24-84 (AI-call disclosure) is a proposal, reported unadopted by secondary sources;
+- Texas TRAIGA and California AB 3030 cover providers' disclosure to patients;
+- no CAQH CORE, HL7 or WEDI standard for AI-agent identity on voice calls was found.
+
+Payers are writing their own: Fidelis Care refuses AI and automated callers (posted
+7/3/2024), and Cigna disconnects callers that cannot give a tax ID, call reason or member
+ID after "an increase in unapproved bot calls" (April 2026, read in a provider network's
+repost).
+
+Decided:
+- **The precise claim** is "nothing written specifically for AI callers was found",
+  never "no rules apply" (claim-boundaries row, surfaces fact `ai-caller-rules`).
+- **Payers are named only** by quoting their own public notices with links, never as
+  users or evaluators of NHID-Clinical.
+- **A knowledge gate (tax ID, member ID) is not authority.** The payer brief says so in
+  its "what a representative can verify" table. This adds no control or outcome.
+- **The meme image** is third-party cartoon art. It stays out of this repository and is
+  posted only from the maintainer's own accounts.
+- **Harvest, then impersonate.** Calls to patients that impersonate Medicare ("flex card
+  activation") collect the identifiers that a payer's knowledge check later accepts from
+  an impersonating caller-agent. The note records the chain and states that NHID-Clinical
+  evaluates only the payer-side step. It does not screen calls to patients or the public,
+  which is the reverse direction and outside the canonical model.
 
 ### 19.42 Audit evidence is kept six years by default, with legal holds — 2026-12-03
 
@@ -5127,11 +5188,11 @@ failure is loud, unlike the one fixed here, and CI always runs from the root.
 changes below are to the reference implementation's strictness and to the project's published
 figures.*
 
-Merged as PR #373 (7 commits, +2578/−98 across 32 files, squash-merged as `69f2697`,
+Merged as PR #373 (7 commits, +2578/−98 across 32 files, squash-merged as `69f2699`,
 2026-08-29 01:20 UTC) and PR #374 (this archive entry plus the control-doc resync,
 +206/−24 across 2 files, squash-merged as `4fe1ce7`, 01:54 UTC).
 
-**Deployed.** `Deploy GitHub Pages` concluded `success` for both merge commits — `69f2697`
+**Deployed.** `Deploy GitHub Pages` concluded `success` for both merge commits — `69f2699`
 at 01:20 UTC and `4fe1ce7` at 01:54 UTC — so the corrected figures are live on
 nhid-clinical.org. The rendered page was **not** fetched to confirm: outbound to that host
 is blocked by the working environment's proxy (403 on CONNECT), so deployment is confirmed

@@ -11,8 +11,8 @@ the GitHub UI; the file itself does not need updating when you do.
       page declares as `og:image`.
 - [ ] **About** (the gear beside the description on the repository home):
       description *"Open policy-and-evidence layer for AI agents calling payers:
-      disclosure before data, evidence per call. Not a standard, a certification
-      or a product."*; website `https://nhid-clinical.org`; tick *Releases* and
+      may this agent hear about this patient? Disclosure, authority, evidence.
+      Not a standard, a certification or a product."*; website `https://nhid-clinical.org`; tick *Releases* and
       untick *Packages* and *Deployments* if they are empty.
 - [ ] **Topics** (same dialog), at most ten:
       `healthcare`, `ai-governance`, `voice-ai`, `hipaa`, `conformance-testing`,

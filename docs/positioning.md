@@ -14,10 +14,15 @@
 
 ## The thesis, in one sentence
 
-**NHID-Clinical does not govern the AI model. It governs the moment a
-non-human actor crosses an organizational boundary** — proving who the
-agent is, who authorized it, what scope it holds, whether it disclosed
-itself, and what happened during the interaction.
+**A payer makes one decision on every AI call: may this agent receive this
+patient's information?** NHID-Clinical is an open reference for that decision.
+It does not govern the AI model. It governs the moment a non-human actor
+crosses an organizational boundary: whether the agent disclosed itself, who
+authorized it, what scope it holds, and what happened during the interaction,
+refused calls included.
+
+Knowing a patient's details isn't permission to hear them. Three gates, never
+collapsed into one: **disclosure ≠ verification ≠ authorization.**
 
 ## The category, stated precisely
 
@@ -51,6 +56,23 @@ Each word is load-bearing:
   trust domain.
 - **Healthcare** — the domain, and the differentiation. See "Where the
   differentiation actually is," below.
+
+## Next to caller detection and agent identity
+
+Other products answer neighbouring questions. NHID-Clinical is built to sit
+beside them, not to replace them
+([`validation/competitive-landscape.md`](validation/competitive-landscape.md),
+checked 2026-12-07):
+
+| Question | Who answers it today | What it leaves open |
+| :-- | :-- | :-- |
+| *Is this caller a machine, and which known AI voice?* | Caller-detection products for payer phone lines | Whether that agent is authorized by the provider it names, for this patient and these fields |
+| *Is this a vendor we know?* | Arrangements between a payer and an individual calling vendor (dedicated lines, caller IDs) | A per-call check; callers outside those arrangements |
+| *Which agent is this, and who operates it?* | General agent-identity work for web and enterprise (signed requests, agent directories, NIST NCCoE's project) | Voice calls, healthcare delegation, the PHI disclosure decision |
+| *May this agent receive this patient's information?* | HIPAA requires the covered entity to verify identity and authority (45 CFR 164.514(h)); no AI-specific method was found | **This is the question NHID-Clinical works on**: disclosure, then delegated authority (DLG-01, opt-in), then evidence (ATR-01) |
+
+Detection tells a payer it's a bot. NHID-Clinical asks whether this bot is
+allowed to hear about this patient, and keeps the record either way.
 
 ## Where it sits in the landscape
 

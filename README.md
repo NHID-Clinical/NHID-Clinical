@@ -1,6 +1,6 @@
 # NHID-Clinical
 
-**What it is:** an independent research project and open reference implementation for AI agents that call healthcare payers. It checks whether a calling agent says it is an AI before it asks for a patient's data.\
+**What it is:** an independent research project and open reference implementation for AI agents that call healthcare payers, built around one decision a payer makes on every AI call: may this agent receive this patient's information? It checks that the agent disclosed it is an AI before asking for protected data and, when the provider has issued a signed delegation, who authorized it and for what. It records which patient's record was asked for, refused calls included.\
 **What it is not:** not a standard, not certified, and not deployed or adopted by any payer or provider. Mapped to NIST AI RMF and ISO/IEC 42001, not certified against them.\
 **Stage: Research.** A Tier 0 shadow pilot is available. All figures are self-measured; none has been independently validated.
 
@@ -13,12 +13,12 @@
 </p>
 
 <p align="center">
-  <b>An operational AI governance framework for AI agents calling payers: disclosure before data, evidence per call.</b>
+  <b>An operational AI governance framework for AI agents calling payers: knowing a patient's details isn't permission to hear them. Disclosure, then authority, then evidence.</b>
 </p>
 
 <p align="center">
   <a href="https://github.com/NHID-Clinical/NHID-Clinical/actions"><img alt="CI" src="https://github.com/NHID-Clinical/NHID-Clinical/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Python Tests" src="https://img.shields.io/badge/python%20tests-2697%20passing-brightgreen?style=flat-square">
+  <img alt="Python Tests" src="https://img.shields.io/badge/python%20tests-2699%20passing-brightgreen?style=flat-square">
   <img alt="Version" src="https://img.shields.io/badge/version-v1.3-0b6ebc?style=flat-square">
   <img alt="Code license" src="https://img.shields.io/badge/code-Apache--2.0-lightgrey?style=flat-square">
   <img alt="Spec license" src="https://img.shields.io/badge/spec%20%26%20docs-CC%20BY%204.0-lightgrey?style=flat-square">
@@ -34,7 +34,7 @@
 
 ---
 
-> **AI agents now phone insurers and ask for patients' data.** "I'm calling from Dr. Patel's office, can I get the member's eligibility?" The representative has seconds to decide, and nothing tells them whether the caller is a person, an AI, or who it really works for. NHID-Clinical checks every turn of that call: did the agent say it is an AI *before* asking for protected data, did it pose as a person, and did it hand over to a human when asked.
+> **AI agents now phone insurers and ask for patients' data.** "I'm calling from Dr. Patel's office, can I get the member's eligibility?" The representative has seconds to decide, and nothing tells them whether the caller is a person, an AI, or who it really works for. NHID-Clinical checks every turn of that call: did the agent say it is an AI *before* asking for protected data, and, when the provider has issued a signed delegation, is this agent authorized for this request? It denies what falls outside that authority, hands over to a human when asked, and records which patient's record was asked for, refused calls included. Caller-detection products can tell a payer the caller is a bot. NHID-Clinical asks whether this bot is allowed to hear about this patient.
 
 ## Try it in 30 seconds
 
@@ -107,7 +107,7 @@ python -m uvicorn app:app --port 8000 &    # the integration tests need it
 python -m pytest tests/ -q
 ```
 
-Expected: **2697 passing**, 0 skipped. Without the API the server-dependent integration tests skip themselves; CI starts it and requires zero skips. One request to the hosted demo endpoint, no key. It is a research demo running on AWS, not a service: send synthetic data only, never real patient data. It is rate-limited and may change or be taken down without notice.
+Expected: **2699 passing**, 0 skipped. Without the API the server-dependent integration tests skip themselves; CI starts it and requires zero skips. One request to the hosted demo endpoint, no key. It is a research demo running on AWS, not a service: send synthetic data only, never real patient data. It is rate-limited and may change or be taken down without notice.
 
 ```bash
 curl -s -X POST https://gfvq4swdtf.execute-api.us-east-1.amazonaws.com/prod/v1/adapters/vapi/check \
@@ -228,7 +228,7 @@ Guides: [5-minute quickstart](docs/5-minute-quickstart.md) · [v2 integration gu
 | `src/` | Packaged modules: the conformance engine, agent identity and the trust anchor (`agent_identity.py`, `trust_anchor.py`, `udap_agent_extension.py`, `udap_jws.py`), the audit store, the CLI, and the [specification reading aid](docs/spec-rag.md) (`nhid_spec_rag.py`, a retrieval index over `docs/`; it returns quotations, never a control decision). |
 | `adapters/` | Vendor call-payload adapters (VAPI, Twilio, Vonage, Retell, Amazon Connect). |
 | `middleware/` | TypeScript middleware and its test suite. |
-| `tests/` | The Python conformance and invariant tests (2697 passing, all phases: foundations, adversarial, synthetic, hardening). |
+| `tests/` | The Python conformance and invariant tests (2699 passing, all phases: foundations, adversarial, synthetic, hardening). |
 | `eval/` | The reading aid's question set, scorer and tests, deliberately outside `tests/`, which is the conformance suite the published count describes. |
 | `scripts/` | CI guards (`validate_ci.py`, `check_baseline.py`, `check_number_drift.py`, `check_control_set.py`) and the generators that write engine output into the pages. |
 | `schema/` | Event and audit-trace schemas. |
