@@ -2492,6 +2492,22 @@ binding constraint is not a missing capability.
 The gating item is recorded in §20.1 as the top priority, above every technical item, because it is
 not a technical item.
 
+### 19.45 Authority is issued, not recited: the registry proposal — 2026-12-09
+
+The registry option in #459 was written up as a design proposal
+(`docs/proposals/provider-enrollment-registry.md`). Thesis: an NPI or tax ID identifies
+an organization and does not authorize an agent; authority must be issued by the
+organization and checkable by the payer. A registry keyed on knowing an NPI would repeat
+"harvest, then impersonate" (§19.43). Enrollment proofs the organization (the CMS I&A
+Authorized Official model), the organization holds signing keys, issues DLG-01
+delegations, and the payer checks signature and revocation. Precedents are cited as
+precedents (STIR/SHAKEN, DirectTrust), not as solved problems. Open questions are named
+first: operator, liability, revocation speed, proofing strength, vendor-held keys, cost,
+and no PHI in the registry.
+
+Decided: proposal only. Nothing is built, no operator is approached, and the
+claim-boundaries row "Registry / dynamic trust-anchor discovery: does not exist" stands.
+
 ### 19.44 The purpose leads with authority, not disclosure — 2026-12-07
 
 Asked to make the purpose stronger and audit it against the competition. The audit
