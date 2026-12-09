@@ -99,7 +99,10 @@ revocation reach a payer in another organization?
   and the payer caches it with a short time to live. The payer's
   `revocation_checker` reads the cached list.
 - **Registry:** a registry from NPI to key stays Future. It needs an operator,
-  and that is a counterparty decision, not code.
+  and that is a counterparty decision, not code. The design, its precedents
+  (STIR/SHAKEN, DirectTrust, CMS I&A) and its open questions (operator,
+  liability, revocation speed) are in
+  [`proposals/provider-enrollment-registry.md`](proposals/provider-enrollment-registry.md).
 
 **Evidence that closes it:**
 - two separately deployed parties, each with its own keys;
