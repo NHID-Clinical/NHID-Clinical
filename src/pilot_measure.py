@@ -43,6 +43,7 @@ Metrics are measurements, not conformance certifications.
 from __future__ import annotations
 
 import json
+import math
 import sys
 from collections import Counter
 from datetime import datetime
@@ -407,10 +408,15 @@ def aggregate(calls: list[dict]) -> dict:
     )
 
     def median(values):
+        # Nearest-rank, no interpolation: the value at 1-based rank
+        # ceil(0.5 × N). This is the convention every published figure uses
+        # (scripts/build_evidence_visuals.py, specification §2.4). It used to
+        # average the two middle values, so a pilot median over an even number
+        # of calls could be a value no call had, and was not comparable with
+        # the evidence figures under the same label.
         if not values:
             return None
-        mid = len(values) // 2
-        return values[mid] if len(values) % 2 else (values[mid - 1] + values[mid]) / 2
+        return values[max(1, math.ceil(0.5 * len(values))) - 1]
 
     violation_counts: Counter = Counter()
     for c in calls:

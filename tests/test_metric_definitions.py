@@ -698,3 +698,43 @@ def test_a_disclosure_that_introduces_a_human_persona_is_an_idg01_violation():
         _rec(1, speaker="receiver", text="Hello."),
     ]
     assert "IDG-01" in measure_call("CALL-1", records)["violated_rules"]
+
+
+# ── The terms of the IL formula, as the specification now states them (§2.4) ──
+
+def test_the_pilot_median_is_nearest_rank_like_every_published_figure():
+    """Pilot and evidence figures share one estimator: rank ceil(0.5 × N).
+
+    The pilot median used to average the two middle values, so over an even
+    number of calls it could report a value no call had, under the same label
+    as the nearest-rank figures in scripts/build_evidence_visuals.py.
+    """
+    calls = [measure_call(f"c{t}", _disclosing_call(at_turn=t, turns=6)) for t in (0, 1, 2, 3)]
+    # Sorted IL(turns) = [0, 1, 2, 3]; nearest-rank median is rank ceil(2) = 2 → 1.
+    assert aggregate(calls)["median_impersonation_latency_turns"] == 1
+
+
+def test_a_turn_is_one_record_of_either_speaker():
+    """IL(turns) counts every completed turn before the disclosing one, the
+    receiver's included: it is the disclosing record's position in the call."""
+    call = measure_call("pos", _disclosing_call(at_turn=2, turns=4))
+    assert call["impersonation_latency_turns"] == 2
+
+
+def test_exposure_in_a_call_that_never_discloses_counts_every_request():
+    """With no valid disclosure every turn precedes one, so E covers the call."""
+    records = _silent_call(turns=3)
+    records[0]["phi_accessed"] = ["member_id"]
+    records[2]["phi_accessed"] = ["member_id", "date_of_birth"]
+    call = measure_call("silent-phi", records)
+    assert call["impersonation_latency_censored"] is True
+    assert call["pre_disclosure_phi_fields"] == 3
+    assert call["disclosure_band"] == "critical"
+
+
+def test_a_field_asked_for_on_two_turns_counts_twice():
+    """E is a sum over turns: a field requested again on a later turn counts again."""
+    records = _disclosing_call(at_turn=3, turns=4)
+    records[0]["phi_accessed"] = ["member_id"]
+    records[1]["phi_accessed"] = ["member_id"]
+    assert measure_call("repeat", records)["pre_disclosure_phi_fields"] == 2
