@@ -50,21 +50,21 @@ body[data-nhid-ready="1"][data-nl3="1"] [data-nl="3"] {
 }
 
 .nhid-toggle:hover {
-  background: #eff6ff;
+  background: #f3fbf8;
   border-color: var(--nhid-blue);
   color: var(--nhid-blue);
 }
 
 /* ── Brand tokens ─────────────────────────────────────────── */
 :root {
-  --nhid-navy:   #0f2b4c;
-  --nhid-blue:   #2563eb;
-  --nhid-teal:   #0d9488;
+  --nhid-navy:   #1e3d32;
+  --nhid-blue:   #dc9c34;
+  --nhid-teal:   #2f725a;
   --nhid-bg:     #f8fafc;
   --nhid-paper:  #ffffff;
-  --nhid-line:   #e2e8f0;
-  --nhid-body:   #374151;
-  --nhid-soft:   #6b7280;
+  --nhid-line:   #e6ecea;
+  --nhid-body:   #3e4a46;
+  --nhid-soft:   #707b77;
 }
 
 /* ── Reset cramped body/root ──────────────────────────────── */

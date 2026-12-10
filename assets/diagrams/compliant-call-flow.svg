@@ -29,7 +29,7 @@
   </defs>
 
   <!-- Background -->
-  <rect width="800" height="700" fill="#0B1220"/>
+  <rect width="800" height="700" fill="#101B17"/>
 
   <!-- Header Banner -->
   <rect x="0" y="0" width="800" height="60" fill="url(#successGrad)" filter="url(#shadowDark)"/>
@@ -105,7 +105,7 @@
     <rect x="50" y="630" width="700" height="50" rx="8" fill="url(#glassOverlay)" opacity="0.4"/>
     <path d="M55 636 L745 636" stroke="#FFFFFF" stroke-width="1.5" fill="none" opacity="0.3"/>
   </g>
-  <text x="400" y="662" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#E0F2F1" text-anchor="middle">
+  <text x="400" y="662" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#E4EEEA" text-anchor="middle">
     ✅ WORKFLOW COMPLETE — Fast, Secure, Auditable
   </text>
 </svg>

@@ -57,31 +57,31 @@
   color-scheme: light dark;
 
   /* Surfaces and ink — light */
-  --ink:        #0d2846;
-  --ink-soft:   #1f2730;
-  --body:       #3a424b;
-  --paper:      #fdfcfa;
-  --mist:       #f6f4f0;
-  --line:       rgba(28, 32, 38, 0.14);
-  --teal:       #14778f;
-  --teal-bright:#14b8a6;
-  --cyan:       #0e7f8f;
+  --ink:        #12201c;
+  --ink-soft:   #1b2622;
+  --body:       #3b4540;
+  --paper:      #f7f4ec;
+  --mist:       #efebe0;
+  --line:       rgba(30, 35, 34, 0.14);
+  --teal:       #1e5a4a;
+  --teal-bright:#3fa383;
+  --cyan:       #2e6f57;
 
   /* The glass. Dark in both modes — a terminal is not a sheet of paper.
      --glass-top is the titlebar; --glass is the screen below it. */
-  --glass:      #0a1a24;
-  --glass-top:  #102834;
+  --glass:      #101d19;
+  --glass-top:  #192b24;
   --phosphor:   #7fe3d0;
-  --glass-dim:  #4e8e8b;
+  --glass-dim:  #5e7e72;
 
   /* Semantic control states. Meaning-bound: a lit row is never mistaken for
      a passing one, because illumination is not in this palette. */
   --st-pass:    #39c9a7;
   --st-deny:    #ff7d72;
   --st-disclose:#f0b254;
-  --st-escal:   #6fd8ec;
-  --st-log:     #9db4c9;
-  --st-idle:    #41616f;
+  --st-escal:   #8ecdb6;
+  --st-log:     #a8beb6;
+  --st-idle:    #4d635b;
 
   --display: "Inter", "Segoe UI", system-ui, sans-serif;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -93,18 +93,18 @@
    operating system. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ink:        #e8eef5;
-    --ink-soft:   #dbe4ee;
-    --body:       #a8b6c6;
-    --paper:      #121a22;
-    --mist:       #0c1218;
-    --line:       rgba(168, 182, 198, 0.2);
-    --teal:       #5ec9c0;
-    --teal-bright:#2dd4bf;
-    --cyan:       #67e8f9;
+    --ink:        #ebf2ef;
+    --ink-soft:   #e0e9e6;
+    --body:       #b0beb9;
+    --paper:      #161e1b;
+    --mist:       #0f1513;
+    --line:       rgba(176, 190, 185, 0.2);
+    --teal:       #79ae9b;
+    --teal-bright:#57aa8c;
+    --cyan:       #f0c06a;
 
-    --glass:      #05121a;
-    --glass-top:  #0a1f29;
+    --glass:      #0a1511;
+    --glass-top:  #12211c;
   }
 }
 
@@ -112,18 +112,18 @@
    custom-property set cannot be shared across a media query and an attribute
    selector without a preprocessor. */
 :root[data-theme="dark"] {
-  --ink:        #e8eef5;
-  --ink-soft:   #dbe4ee;
-  --body:       #a8b6c6;
-  --paper:      #121a22;
-  --mist:       #0c1218;
-  --line:       rgba(168, 182, 198, 0.2);
-  --teal:       #5ec9c0;
-  --teal-bright:#2dd4bf;
-  --cyan:       #67e8f9;
+  --ink:        #ebf2ef;
+  --ink-soft:   #e0e9e6;
+  --body:       #b0beb9;
+  --paper:      #161e1b;
+  --mist:       #0f1513;
+  --line:       rgba(176, 190, 185, 0.2);
+  --teal:       #79ae9b;
+  --teal-bright:#57aa8c;
+  --cyan:       #f0c06a;
 
-  --glass:      #05121a;
-  --glass-top:  #0a1f29;
+  --glass:      #0a1511;
+  --glass-top:  #12211c;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

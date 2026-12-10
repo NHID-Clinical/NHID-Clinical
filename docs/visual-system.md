@@ -44,26 +44,35 @@ engine *returned*, it carries a provenance block. Never both, never neither.
 Every colour comes from a CSS custom property defined in
 `nhid-clinical-ui.css`. No new colour system, and no hardcoded hex in a figure.
 
-| Token | Value | Role |
-| :--- | :--- | :--- |
-| `--ink` | `#0d2846` | Structural navy; headings, box titles |
-| `--ink-soft` | `#1f2730` | Strong body text |
-| `--body` | `#3a424b` | Body text, secondary labels |
-| `--paper` | `#fdfcfa` | Figure ground |
-| `--mist` | `#f6f4f0` | Recessed ground, provenance blocks |
-| `--line` | `rgba(28,32,38,.14)` | Borders, connectors, arrowheads |
-| `--teal` | `#14778f` | Control/gate accent, passes AA as text |
-| `--teal-soft` | `#eaf3f1` | Gate fills |
-| `--teal-bright` | `#14b8a6` | Interactive accent, "let through" |
-| `--blue` | `#0b6ebc` | Audit/evidence accent, returns, dashed boundaries |
-| `--blue-soft` | `#eef2f6` | Output-card fills |
-| `--cyan` | `#67e8f9` | Illumination in the walkthrough scene only |
+The palette is **Ledger** (archive §19.47): green-black ink on warm paper,
+a ledger green for what the framework enforces, and one amber for the action
+a reader takes. Token names predate it and are kept so no selector changes;
+`--blue` now holds the amber and `--teal` the green.
+
+| Token | Light | Dark | Role |
+| :--- | :--- | :--- | :--- |
+| `--ink` | `#12201c` | `#e7efea` | Structural ink; headings, box titles |
+| `--ink-soft` | `#1b2622` | `#c4d1ca` | Strong body text |
+| `--body` | `#3b4540` | `#a9b8b0` | Body text, secondary labels |
+| `--paper` | `#f7f4ec` | `#14201b` | Figure ground |
+| `--mist` | `#efebe0` | `#0e1714` | Recessed ground, provenance blocks |
+| `--line` | `rgba(28,32,38,.14)` | | Borders, connectors, arrowheads |
+| `--teal` | `#1e5a4a` | `#5fb89a` | Ledger green: control/gate accent, passes AA as text |
+| `--teal-soft` | `#e6efe9` | `#0f1f19` | Gate fills |
+| `--teal-bright` | `#3fa383` | | Interactive accent, "let through" |
+| `--blue` | `#94600c` | `#e3a13a` | Amber: primary actions, audit/evidence accent, dashed boundaries |
+| `--blue-soft` | `#f1ede2` | `#14201b` | Output-card fills |
+| `--cyan` | `#f0c06a` | | Illumination in the walkthrough scene only |
+| `--dr-accent` | `#94600c` | | Primary buttons; white text 5.3:1 |
+
+Every text pairing above passes WCAG AA (4.5:1) on its own ground. Status
+colours (deny red, allow green) are unchanged and carry meaning, not brand.
 
 **Semantic use is fixed, not decorative:**
 
-- Teal family — a control, a gate, something the framework enforces.
-- Blue family — audit, evidence, a returned decision, a boundary that is
-  observed rather than enforced. ATR-01 is always blue and always dashed.
+- Green (`--teal`) family — a control, a gate, something the framework enforces.
+- Amber (`--blue`) family — audit, evidence, a returned decision, a boundary that is
+  observed rather than enforced. ATR-01 is always amber and always dashed.
 - Two tones maximum in a chart, and both must mean something. The shadow
   outcome chart uses exactly two: what the engine let through, and what it
   would have acted on.

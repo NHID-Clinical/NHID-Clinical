@@ -2492,6 +2492,25 @@ binding constraint is not a missing capability.
 The gating item is recorded in §20.1 as the top priority, above every technical item, because it is
 not a technical item.
 
+### 19.47 The brand palette moves to Ledger — 2026-12-10
+
+The navy/steel-blue/teal palette read as generic health-tech. Three candidates were rendered
+(Ledger, Verified, Signal) on a header, hero, outcome chips and an OG card, in light and dark,
+and contrast-checked; the owner chose **Ledger**: green-black ink on warm paper, a ledger
+green for what the framework enforces, and one amber for the action a reader takes.
+
+Decided:
+- tokens keep their names (`--blue` now holds amber `#94600c` / dark `#e3a13a`; `--teal` holds
+  green `#1e5a4a` / dark `#5fb89a`), so no selector or markup changes;
+- primary buttons (`--dr-accent`) are amber; white on it is 5.3:1;
+- every hardcoded brand hue in CSS, HTML, SVG figures, brand marks, the manifest, the OG and
+  icon builders and the PDF generator was mapped to the Ledger family; status colours (deny
+  red, allow green) and the walkthrough's brass are unchanged;
+- the brand mark keeps its five forms; the signal dot is amber.
+
+`docs/visual-system.md` §2 records the new values. Colour only: no control, outcome, claim or
+wording changes.
+
 ### 19.46 The terms of the Impersonation Latency formula, written down — 2026-12-09
 
 An outside check of the formula (worked by a general-purpose AI tutor, against the

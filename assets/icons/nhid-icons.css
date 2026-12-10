@@ -11,7 +11,7 @@
 }
 
 .nhid-icon {
-  --frame-stroke: #1f3a8a;
+  --frame-stroke: #825f27;
   --frame-stroke-width: 5;
   display: block;
   overflow: visible;
@@ -23,16 +23,16 @@
 .nhid-icon--small { width: 62px; }
 
 /* Frame stroke themes (rotate navy → teal → slate across a grid, or force one) */
-.nhid-icon--navy  { --frame-stroke: #1f3a8a; }
-.nhid-icon--teal  { --frame-stroke: #2b8db0; }
-.nhid-icon--slate { --frame-stroke: #2e3f54; }
+.nhid-icon--navy  { --frame-stroke: #825f27; }
+.nhid-icon--teal  { --frame-stroke: #4c8f76; }
+.nhid-icon--slate { --frame-stroke: #384a44; }
 
 /* Voice-state matrix status variants: only frame stroke + glyph accent/base + opacity change. */
-.nhid-icon--status-active   { --icon-accent: #188EAA; --icon-base: #0B2E63; --frame-stroke: #2b8db0; opacity: 1; }
-.nhid-icon--status-inactive { --icon-accent: #9FB0BC; --icon-base: #9FB0BC; --frame-stroke: #aebccb; opacity: .5; }
-.nhid-icon--status-success  { --icon-accent: #1F9D5B; --icon-base: #0B2E63; --frame-stroke: #1F9D5B; opacity: 1; }
-.nhid-icon--status-warning  { --icon-accent: #E0922B; --icon-base: #0B2E63; --frame-stroke: #E0922B; opacity: 1; }
-.nhid-icon--status-error    { --icon-accent: #D64545; --icon-base: #0B2E63; --frame-stroke: #D64545; opacity: 1; }
+.nhid-icon--status-active   { --icon-accent: #2A7A62; --icon-base: #17302A; --frame-stroke: #4c8f76; opacity: 1; }
+.nhid-icon--status-inactive { --icon-accent: #A6B5AF; --icon-base: #A6B5AF; --frame-stroke: #b5c4be; opacity: .5; }
+.nhid-icon--status-success  { --icon-accent: #1F9D5B; --icon-base: #17302A; --frame-stroke: #1F9D5B; opacity: 1; }
+.nhid-icon--status-warning  { --icon-accent: #E0922B; --icon-base: #17302A; --frame-stroke: #E0922B; opacity: 1; }
+.nhid-icon--status-error    { --icon-accent: #D64545; --icon-base: #17302A; --frame-stroke: #D64545; opacity: 1; }
 
 .nhid-icon-card {
   display: flex;
@@ -41,9 +41,9 @@
   gap: 11px;
   padding: 20px 12px 18px;
   background: var(--paper, #fff);
-  border: 1px solid var(--line, #e3eaf0);
+  border: 1px solid var(--line, #e6edea);
   border-radius: 16px;
-  box-shadow: 0 6px 18px rgba(13,108,166,0.06);
+  box-shadow: 0 6px 18px rgba(155, 105, 24,0.06);
   transition: transform 220ms cubic-bezier(.4,0,.2,1);
 }
 
@@ -53,13 +53,13 @@
 }
 .nhid-icon-card:hover:not(.is-disabled) .nhid-icon {
   --frame-stroke-width: 5.5;
-  filter: brightness(1.12) drop-shadow(0 4px 14px rgba(24,142,170,0.28));
+  filter: brightness(1.12) drop-shadow(0 4px 14px rgba(42, 122, 98,0.28));
 }
 
 /* Active / selected — frame shifts toward cyan, brief confirm bloom. */
 .nhid-icon.is-active {
-  --frame-stroke: #2b8db0;
-  filter: drop-shadow(0 0 6px rgba(62,206,206,0.55));
+  --frame-stroke: #4c8f76;
+  filter: drop-shadow(0 0 6px rgba(95, 184, 154,0.55));
   animation: nhid-icon-confirm 340ms cubic-bezier(.16,1,.3,1);
 }
 @keyframes nhid-icon-confirm {

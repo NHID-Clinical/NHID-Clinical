@@ -4,8 +4,8 @@
   "description": "An open, testable control and evidence layer for provider-to-payer AI calls.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#0b1725",
-  "theme_color": "#0b1725",
+  "background_color": "#0e1714",
+  "theme_color": "#0e1714",
   "icons": [
     {
       "src": "/assets/brand/icon-192.png",

@@ -16,7 +16,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BRAND = path.join(ROOT, 'assets', 'brand');
-const TILE = '#0f2440';
+const TILE = '#1b342b';
 const svg = fs.readFileSync(path.join(BRAND, 'favicon.svg'), 'utf8');
 
 /* A .ico is a 22-byte directory in front of a PNG; every current browser reads it. */
@@ -59,8 +59,8 @@ function ico(png, size) {
       description: 'An open, testable control and evidence layer for provider-to-payer AI calls.',
       start_url: '/',
       display: 'browser',
-      background_color: '#0b1725',
-      theme_color: '#0b1725',
+      background_color: '#0e1714',
+      theme_color: '#0e1714',
       icons: [
         { src: '/assets/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
         { src: '/assets/brand/icon-512.png', sizes: '512x512', type: 'image/png' },
