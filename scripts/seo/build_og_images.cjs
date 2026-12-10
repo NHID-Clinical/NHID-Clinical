@@ -25,7 +25,7 @@ const pages = JSON.parse(fs.readFileSync(path.join(__dirname, 'pages.json'), 'ut
 // Embedded as data URLs: a page set with setContent() cannot fetch file:// fonts,
 // and a silent fallback would ship a card in the wrong typeface.
 const font = (f) => 'data:font/ttf;base64,' + fs.readFileSync(path.join(ROOT, 'assets/fonts', f)).toString('base64');
-const logo = fs.readFileSync(path.join(ROOT, 'assets/brand/logo-mark-rich.svg'), 'utf8');
+const logo = fs.readFileSync(path.join(ROOT, 'assets/brand/logo-mark-dark.svg'), 'utf8');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const card = (row) => `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -34,8 +34,8 @@ const card = (row) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Inter;font-weight:700;src:url(${font('Inter-Bold.ttf')})}
 @font-face{font-family:Plex;font-weight:400;src:url(${font('IBMPlexMono-Regular.ttf')})}
 *{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;overflow:hidden;font-family:Inter,sans-serif;color:#f4f7fa;
-  background:radial-gradient(900px 520px at 88% 8%,rgba(20,119,143,.42),transparent 70%),#0b1a2b;
+body{width:1200px;height:630px;overflow:hidden;font-family:Inter,sans-serif;color:#f6f8f7;
+  background:radial-gradient(900px 520px at 88% 8%,rgba(30, 90, 74,.42),transparent 70%),#13231d;
   position:relative}
 /* drafting grid: four columns, as on the site */
 body:before{content:"";position:absolute;inset:0;
@@ -45,11 +45,11 @@ body:before{content:"";position:absolute;inset:0;
 .brand svg{width:64px;height:64px}
 .brand b{font-weight:600;font-size:34px;letter-spacing:-.01em}
 .kicker{margin-top:58px;align-self:flex-start;font-family:Plex,monospace;font-size:22px;letter-spacing:.06em;
-  text-transform:uppercase;color:#7fd3dc;border:1.5px solid rgba(127,211,220,.55);border-radius:999px;padding:8px 20px}
+  text-transform:uppercase;color:#96c5b4;border:1.5px solid rgba(150, 197, 180,.55);border-radius:999px;padding:8px 20px}
 h1{margin-top:26px;font-weight:700;font-size:60px;line-height:1.08;letter-spacing:-.025em;max-width:1000px}
 h1.long{font-size:52px}
-.foot{margin-top:auto;display:flex;gap:14px;flex-wrap:nowrap;font-family:Plex,monospace;font-size:21px;color:#9fb4c4;white-space:nowrap}
-.foot span+span:before{content:"·";margin-right:14px;color:#4f6b80}
+.foot{margin-top:auto;display:flex;gap:14px;flex-wrap:nowrap;font-family:Plex,monospace;font-size:21px;color:#a8bbb4;white-space:nowrap}
+.foot span+span:before{content:"·";margin-right:14px;color:#5b746b}
 </style></head><body><div class="wrap">
 <div class="brand">${logo}<b>NHID-Clinical</b></div>
 <div class="kicker">${esc(row.kicker)}</div>

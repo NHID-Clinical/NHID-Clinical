@@ -3,11 +3,11 @@
    foundations, one teal accent, semantic colour for status only, 8px grid,
    no gradients, no blur. Brand tokens from the NHID visual style. */
 :root{
-  --canvas:#F4F6F9; --panel:#FFFFFF; --panel2:#F8FAFC; --line:#E2E8F0; --line2:#CBD5E1;
-  --ink:#0F172A; --ink2:#334155; --muted:#5B6B82;
-  --navy:#0F172A; --accent:#11708A; --accent-soft:#E6F4F7;
+  --canvas:#F5F8F7; --panel:#FFFFFF; --panel2:#F8FAFC; --line:#E6ECEA; --line2:#D0DBD7;
+  --ink:#16231E; --ink2:#3c4c46; --muted:#657871;
+  --navy:#16231E; --accent:#2F6C56; --accent-soft:#EAF3F0;
   --ok:#0B7A51; --ok-bg:#E7F6EF; --warn:#8A5A06; --warn-bg:#FDF3DC; --bad:#B42318; --bad-bg:#FDECEA;
-  --radius:8px; --shadow:0 1px 2px rgba(15,23,42,.06);
+  --radius:8px; --shadow:0 1px 2px rgba(22, 35, 30,.06);
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
@@ -23,8 +23,8 @@ a:hover{text-decoration:underline}
 .topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 24px;background:var(--navy);color:#fff;position:sticky;top:0;z-index:10}
 .brand{color:#fff;font-weight:600;letter-spacing:.2px}
 .brand:hover{text-decoration:none}
-.brand span{color:#AFC1D6;font-weight:400;margin-left:8px}
-.env{margin-left:auto;font-size:12px;color:#AFC1D6}
+.brand span{color:#B9CCC5;font-weight:400;margin-left:8px}
+.env{margin-left:auto;font-size:12px;color:#B9CCC5}
 .shell{display:grid;grid-template-columns:224px 1fr;min-height:calc(100vh - 48px)}
 .sidenav{background:var(--panel);border-right:1px solid var(--line);padding:16px 8px}
 .navgroup{margin:16px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
@@ -83,7 +83,7 @@ select:focus,textarea:focus,input:focus{border-color:var(--accent);outline:2px s
 textarea{min-height:128px;font-family:var(--mono);font-size:13px}
 .hint{color:var(--muted);font-size:13px;margin:8px 0 0}
 button,.btn{display:inline-block;text-decoration:none;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:6px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
-button:hover,.btn:hover{background:#0D5D73;border-color:#0D5D73;color:#fff;text-decoration:none}
+button:hover,.btn:hover{background:#275A47;border-color:#275A47;color:#fff;text-decoration:none}
 button.ghost,.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line2)}
 button.ghost:hover,.btn.ghost:hover{background:var(--panel2);color:var(--ink)}
 button:disabled{opacity:.55;cursor:default}

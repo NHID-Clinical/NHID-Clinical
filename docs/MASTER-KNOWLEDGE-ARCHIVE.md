@@ -48,10 +48,10 @@ this block is current and the entry is history.
 
 | Fact | Value | Source of truth |
 |---|---|---|
-| `UNIT_PUBLISHED` | **2699** | `scripts/validate_ci.py` — published reference, **not** a CI gate |
+| `UNIT_PUBLISHED` | **2703** | `scripts/validate_ci.py` — published reference, **not** a CI gate |
 | `SKIP_EXPECTED` | **0** | `scripts/validate_ci.py` |
 | `XFAIL_EXPECTED` | **0** | `scripts/validate_ci.py` |
-| Suite, API running | **2699 passed, 0 skipped, 0 xfailed** | `python -m pytest tests/ -q` |
+| Suite, API running | **2703 passed, 0 skipped, 0 xfailed** | `python -m pytest tests/ -q` |
 | Suite, no API | **1192 passed, 21 skipped** | the same command with nothing on :8000 | <!-- drift-ok: no-API measurement, legitimately not the published count -->
 | Collected | **1222** across **68** files | `pytest --collect-only -q` |
 | TypeScript middleware | **66 passed**, 4 suites | `npm ci && npx jest --runInBand` in `middleware/` — separate suite, **not** in `UNIT_PUBLISHED`; re-derived 2026-10-16 |
@@ -1522,7 +1522,7 @@ git clone https://github.com/NHID-Clinical/NHID-Clinical.git
 cd NHID-Clinical
 pip install -r requirements.txt
 python -m pytest tests/ -v
-# Expected: 2699 passed, 0 skipped, 0 xfailed — with the API running.
+# Expected: 2703 passed, 0 skipped, 0 xfailed — with the API running.
 # Without a server on :8000, 1192 pass and 21 skip (the integration tests). Measured 2026-10-16.
 ```
 
@@ -1793,7 +1793,7 @@ As of 2026-10-16 (`main`):
 
 > Know who your AI voice agents are before they exchange healthcare operations data.
 > NHID-Clinical is an open, testable control and evidence layer for provider-to-payer AI calls.
-> 5 controls · 2699 passing tests · machine-readable traces · open implementation
+> 5 controls · 2703 passing tests · machine-readable traces · open implementation
 
 The earlier line — "A voluntary behavioral baseline … 4 controls. 5 tests. One live API. No signup
 required." — is history; it predates ATR-01 being counted as the fifth control.
@@ -1823,7 +1823,7 @@ Expected response:
 
 ```markdown
 [![CI](https://github.com/NHID-Clinical/NHID-Clinical/actions/workflows/ci.yml/badge.svg)](...)
-[![Tests](https://img.shields.io/badge/python%20tests-2699%20passing-brightgreen)](...)
+[![Tests](https://img.shields.io/badge/python%20tests-2703%20passing-brightgreen)](...)
 [![Version](https://img.shields.io/badge/version-v1.3-0b6ebc)](...)
 [![Code](https://img.shields.io/badge/code-Apache--2.0-lightgrey)](...)
 [![Spec](https://img.shields.io/badge/spec%20%26%20docs-CC%20BY%204.0-lightgrey)](...)
@@ -2491,6 +2491,48 @@ binding constraint is not a missing capability.
 
 The gating item is recorded in §20.1 as the top priority, above every technical item, because it is
 not a technical item.
+
+### 19.47 The brand palette moves to Ledger — 2026-12-10
+
+The navy/steel-blue/teal palette read as generic health-tech. Three candidates were rendered
+(Ledger, Verified, Signal) on a header, hero, outcome chips and an OG card, in light and dark,
+and contrast-checked; the owner chose **Ledger**: green-black ink on warm paper, a ledger
+green for what the framework enforces, and one amber for the action a reader takes.
+
+Decided:
+- tokens keep their names (`--blue` now holds amber `#94600c` / dark `#e3a13a`; `--teal` holds
+  green `#1e5a4a` / dark `#5fb89a`), so no selector or markup changes;
+- primary buttons (`--dr-accent`) are amber; white on it is 5.3:1;
+- every hardcoded brand hue in CSS, HTML, SVG figures, brand marks, the manifest, the OG and
+  icon builders and the PDF generator was mapped to the Ledger family; status colours (deny
+  red, allow green) and the walkthrough's brass are unchanged;
+- the brand mark keeps its five forms; the signal dot is amber.
+
+`docs/visual-system.md` §2 records the new values. Colour only: no control, outcome, claim or
+wording changes.
+
+### 19.46 The terms of the Impersonation Latency formula, written down — 2026-12-09
+
+An outside check of the formula (worked by a general-purpose AI tutor, against the
+specification as given) confirmed the proof that `IL₀ ⟹ E = 0` at turn granularity, the
+worked examples, and the censored percentiles (median rank 275, p95 rank 523, highest
+identifiable p95.8 over 550 calls with 23 censored). It also asked five questions the
+specification did not answer in words.
+
+Decided, as wording only (specification §2.4, "What each term means in practice"):
+- a turn is one capture record of either speaker, and `IL(turns)` is the disclosing record's
+  position;
+- `t(connect)` is the first turn's start time;
+- `t(disclosure)` is the disclosing record's `disclosure_timestamp`, else its turn start,
+  and the format does not fix start versus end of the heard words;
+- `E` for a never-disclosing call covers the whole call;
+- a field requested again counts again.
+
+One code change: the pilot median (`src/pilot_measure.py`) averaged its two middle values.
+It is now nearest-rank, `ceil(0.5 × N)`, the estimator every published figure already used,
+so all reported IL figures share one estimator. The censoring monotonicity property is
+unchanged, and four tests pin the definitions (`tests/test_metric_definitions.py`). The
+formula, controls and outcomes do not change.
 
 ### 19.45 Authority is issued, not recited: the registry proposal — 2026-12-09
 
@@ -5204,11 +5246,11 @@ failure is loud, unlike the one fixed here, and CI always runs from the root.
 changes below are to the reference implementation's strictness and to the project's published
 figures.*
 
-Merged as PR #373 (7 commits, +2578/−98 across 32 files, squash-merged as `69f2699`,
+Merged as PR #373 (7 commits, +2578/−98 across 32 files, squash-merged as `69f2703`,
 2026-08-29 01:20 UTC) and PR #374 (this archive entry plus the control-doc resync,
 +206/−24 across 2 files, squash-merged as `4fe1ce7`, 01:54 UTC).
 
-**Deployed.** `Deploy GitHub Pages` concluded `success` for both merge commits — `69f2699`
+**Deployed.** `Deploy GitHub Pages` concluded `success` for both merge commits — `69f2703`
 at 01:20 UTC and `4fe1ce7` at 01:54 UTC — so the corrected figures are live on
 nhid-clinical.org. The rendered page was **not** fetched to confirm: outbound to that host
 is blocked by the working environment's proxy (403 on CONNECT), so deployment is confirmed

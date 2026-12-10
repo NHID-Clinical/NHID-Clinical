@@ -4,19 +4,19 @@
        as logo-mark.svg; keep the two files' paths in sync. -->
   <defs>
     <linearGradient id="gSlab" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0" stop-color="#1b3a5f"/><stop offset="1" stop-color="#0a1a30"/>
+      <stop offset="0" stop-color="#24382f"/><stop offset="1" stop-color="#0e1a16"/>
     </linearGradient>
     <linearGradient id="gQuad" x1="0.15" y1="0" x2="0.7" y2="1">
-      <stop offset="0" stop-color="#6493c6"/><stop offset="0.55" stop-color="#3b6aa0"/><stop offset="1" stop-color="#27517f"/>
+      <stop offset="0" stop-color="#5fa88c"/><stop offset="0.55" stop-color="#3f8a70"/><stop offset="1" stop-color="#2f7a62"/>
     </linearGradient>
     <linearGradient id="gWedge" x1="0.2" y1="0" x2="0.8" y2="1">
-      <stop offset="0" stop-color="#35c2ab"/><stop offset="0.6" stop-color="#189a8a"/><stop offset="1" stop-color="#0e7568"/>
+      <stop offset="0" stop-color="#3fa383"/><stop offset="0.6" stop-color="#2a6d58"/><stop offset="1" stop-color="#1e5a4a"/>
     </linearGradient>
     <linearGradient id="gDot" x1="0.2" y1="0.1" x2="0.8" y2="1">
-      <stop offset="0" stop-color="#2c5787"/><stop offset="1" stop-color="#122e52"/>
+      <stop offset="0" stop-color="#e3a13a"/><stop offset="1" stop-color="#94600c"/>
     </linearGradient>
     <linearGradient id="gTile" x1="0.2" y1="0" x2="0.8" y2="1">
-      <stop offset="0" stop-color="#aadfe4"/><stop offset="1" stop-color="#6db6bd"/>
+      <stop offset="0" stop-color="#cfe0d8"/><stop offset="1" stop-color="#a9c4b8"/>
     </linearGradient>
     <linearGradient id="gRim" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="0.4" stop-color="#ffffff" stop-opacity="0.08"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>

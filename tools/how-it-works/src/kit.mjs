@@ -10,8 +10,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 export { THREE };
 export const C = {
-  clay: '#f6f7f9', clay2: '#e6e9ee', clay3: '#d7dce3', teal: '#14B8A6', tealDeep: '#0e9484', amber: '#F5B840',
-  coral: '#f2907f', mint: '#cfeee8', sky: '#cfdcf0', rose: '#f3d9dc', navy: '#243049', sand: '#f1e4d2', hair: '#c9a27e',
+  clay: '#f6f7f9', clay2: '#e8eceb', clay3: '#dae0de', teal: '#3FA383', tealDeep: '#30735a', amber: '#F5B840',
+  coral: '#f2907f', mint: '#cfeee8', sky: '#d7e8e2', rose: '#f3d9dc', navy: '#2d4039', sand: '#f1e4d2', hair: '#c9a27e',
 };
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const smooth = v => { v = clamp(v); return v * v * (3 - 2 * v); };
@@ -184,7 +184,7 @@ export function uNear(p, x, z) { let best = 0, bd = 1e9; for (let i = 0; i <= 40
 // Renders into a caller-supplied canvas at any size. Framing is defined for a
 // 16:9 view, so the camera keeps the films' composition at every width; `k` is
 // the label scale (1 at the films' 1920 px). `view` adds the visitor's orbit.
-export function stage({ canvas, W, H, plate: [pw, pd] = [17, 10.5], ao = true, dpr = 1, bg = '#eef0f3' }) {
+export function stage({ canvas, W, H, plate: [pw, pd] = [17, 10.5], ao = true, dpr = 1, bg = '#eff2f1' }) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   r.setPixelRatio(dpr); r.setSize(W, H, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.VSMShadowMap; r.outputColorSpace = THREE.SRGBColorSpace;
   r.toneMapping = THREE.NoToneMapping;
@@ -192,10 +192,10 @@ export function stage({ canvas, W, H, plate: [pw, pd] = [17, 10.5], ao = true, d
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: .12 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.5; ground.receiveShadow = true; scene.add(ground);
   const plate = box(pw, .5, pd, .22, mat(C.clay), 0, -.25, 0); scene.add(plate);
   const world = new THREE.Group(); scene.add(world);
-  scene.add(new THREE.HemisphereLight('#ffffff', '#cdd4dd', 1.9));
+  scene.add(new THREE.HemisphereLight('#ffffff', '#d1d9d6', 1.9));
   const key = new THREE.DirectionalLight('#fff8ee', 1.35); key.position.set(-10, 16, 7); key.castShadow = true; key.shadow.mapSize.set(1536, 1536); key.shadow.bias = -.0002; key.shadow.normalBias = .02; key.shadow.radius = 6; key.shadow.blurSamples = 8;
   Object.assign(key.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 50 }); key.shadow.camera.updateProjectionMatrix(); scene.add(key);
-  const fill = new THREE.DirectionalLight('#e8f0ff', .7); fill.position.set(9, 7, -5); scene.add(fill);
+  const fill = new THREE.DirectionalLight('#eef9f5', .7); fill.position.set(9, 7, -5); scene.add(fill);
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 200);
   const EL = 33 * Math.PI / 180, AZ = 38 * Math.PI / 180, D = 60;
   const st = { r, scene, world, cam, W, H, k: W / 1920, view: { az: 0, el: 0 } };

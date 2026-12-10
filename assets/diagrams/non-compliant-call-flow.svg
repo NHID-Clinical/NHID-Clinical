@@ -29,7 +29,7 @@
   </defs>
 
   <!-- Background -->
-  <rect width="800" height="750" fill="#0B1220"/>
+  <rect width="800" height="750" fill="#101B17"/>
 
   <!-- Header Banner -->
   <rect x="0" y="0" width="800" height="60" fill="url(#warningGrad)" filter="url(#shadowDark)"/>

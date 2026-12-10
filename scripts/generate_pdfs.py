@@ -31,22 +31,22 @@ except ImportError:
 #   white text). This is deliberately NOT a neon or dark-mode document.
 #
 #   Accent / primary
-TEAL_BRIGHT = colors.HexColor("#14B8A6")   # primary accent (site --teal-bright)
-CYAN        = colors.HexColor("#67E8F9")   # bright accent — lines/relationships only
-TEAL        = colors.HexColor("#14B8A6")   # alias: legacy usages → primary teal
-TEAL_DEEP   = colors.HexColor("#0E7E72")   # darker teal for text/fills on white
+TEAL_BRIGHT = colors.HexColor("#3FA383")   # primary accent (site --teal-bright)
+CYAN        = colors.HexColor("#F0C06A")   # bright accent — lines/relationships only
+TEAL        = colors.HexColor("#3FA383")   # alias: legacy usages → primary teal
+TEAL_DEEP   = colors.HexColor("#2A624D")   # darker teal for text/fills on white
 #   Structure / dark surfaces
-NAVY        = colors.HexColor("#0B1726")   # deep navy — covers, banners, headers
-SURFACE     = colors.HexColor("#111827")   # dark surface — dark cards/panels
-DARK        = colors.HexColor("#111827")   # alias: legacy dark table headers
+NAVY        = colors.HexColor("#121F1A")   # deep navy — covers, banners, headers
+SURFACE     = colors.HexColor("#16221d")   # dark surface — dark cards/panels
+DARK        = colors.HexColor("#16221d")   # alias: legacy dark table headers
 CREAM       = colors.HexColor("#E8E0D0")   # warm text ON dark surfaces
-MUTED       = colors.HexColor("#94A3B8")   # muted text ON dark surfaces
+MUTED       = colors.HexColor("#9DAFA8")   # muted text ON dark surfaces
 #   Document body (light pages)
-INK         = colors.HexColor("#0B1726")   # headings on white
-SLATE       = colors.HexColor("#334155")   # body text
-DGRAY       = colors.HexColor("#64748B")   # captions / muted body
-LGRAY       = colors.HexColor("#f1f5f9")   # zebra row background
-MGRAY       = colors.HexColor("#e2e8f0")   # hairline borders
+INK         = colors.HexColor("#121F1A")   # headings on white
+SLATE       = colors.HexColor("#3c4c46")   # body text
+DGRAY       = colors.HexColor("#6E817A")   # captions / muted body
+LGRAY       = colors.HexColor("#f3f7f6")   # zebra row background
+MGRAY       = colors.HexColor("#e6ecea")   # hairline borders
 #   Semantic
 GREEN       = colors.HexColor("#059669")   # success (fills/text on white)
 SUCCESS     = colors.HexColor("#34D399")   # success (bright, on dark surfaces)
@@ -59,10 +59,10 @@ BLUE        = TEAL_BRIGHT
 
 # ── Per-control accent system (distinct, brand-consistent, dark enough for
 #    white text on the control-card header bars) ──────────────────────────────
-C_IDG = colors.HexColor("#14B8A6")   # teal
-C_PDX = colors.HexColor("#0E7E72")   # deep teal
-C_DBC = colors.HexColor("#475569")   # slate
-C_EIT = colors.HexColor("#0E7490")   # cyan-deep
+C_IDG = colors.HexColor("#3FA383")   # teal
+C_PDX = colors.HexColor("#2A624D")   # deep teal
+C_DBC = colors.HexColor("#4f615a")   # slate
+C_EIT = colors.HexColor("#2F7058")   # cyan-deep
 C_ATR = colors.HexColor("#059669")   # emerald
 
 OUT_DIR = os.path.join(os.path.dirname(__file__), "..", "specs")
@@ -347,7 +347,7 @@ class TitleBanner(Flowable):
         while sub_size > 8 and pdfmetrics.stringWidth(self.subtitle, FONT_REGULAR, sub_size) > avail:
             sub_size -= 0.5
         c.setFont(FONT_REGULAR, sub_size)
-        c.setFillColor(colors.HexColor("#b0bcd4"))
+        c.setFillColor(colors.HexColor("#b9cbc4"))
         c.drawString(18, self._height - 58, self.subtitle)
         # version + date badges
         c.setFillColor(TEAL)
@@ -355,9 +355,9 @@ class TitleBanner(Flowable):
         c.setFillColor(WHITE)
         c.setFont(FONT_BOLD, 9)
         c.drawCentredString(53, 18, self.version)
-        c.setFillColor(colors.HexColor("#3a4060"))
+        c.setFillColor(colors.HexColor("#445650"))
         c.roundRect(96, 12, 110, 20, 4, fill=1, stroke=0)
-        c.setFillColor(colors.HexColor("#b0bcd4"))
+        c.setFillColor(colors.HexColor("#b9cbc4"))
         c.setFont(FONT_REGULAR, 9)
         # `self.date`, not a literal. CoverPage has always accepted a `date`
         # argument and this line ignored it, so every PDF the project shipped
@@ -496,7 +496,7 @@ class LayerStack(Flowable):
             ("1", "STIR/SHAKEN",        "RFC 8224 — carrier number auth (A/B/C attestation)",   colors.HexColor("#9e5a00")),
             ("2", "NHID-Clinical v1.3", "Behavioral baseline — 5 controls, 18 CTS tests",       TEAL_DEEP),
             ("3", "NHID-Auth v2",       "Cryptographic agent identity — Ed25519, NPI binding",  TEAL_BRIGHT),
-            ("4", "FHIR / OpenTelemetry","Healthcare-native audit + SIEM export",               colors.HexColor("#0E7490")),
+            ("4", "FHIR / OpenTelemetry","Healthcare-native audit + SIEM export",               colors.HexColor("#2F7058")),
         ]
         row_h = self._height / len(layers)
         for i, (num, name, desc, col) in enumerate(reversed(layers)):
@@ -507,7 +507,7 @@ class LayerStack(Flowable):
             c.setFont(FONT_BOLD, 9)
             c.drawString(10, y + row_h - 16, f"Layer {num}  ·  {name}")
             c.setFont(FONT_REGULAR, 8)
-            c.setFillColor(colors.HexColor("#e0e8f0"))
+            c.setFillColor(colors.HexColor("#e4ece9"))
             c.drawString(10, y + 6, desc)
 
     def wrap(self, availWidth, availHeight):
@@ -756,11 +756,11 @@ class ExecutiveSummary(Flowable):
 
 
 def _key_metrics(width=6.5 * inch):
-    """Canonical suite metric row: 5 Controls · 18 CTS Cases · 2699 Tests · 6 Adapters."""
+    """Canonical suite metric row: 5 Controls · 18 CTS Cases · 2703 Tests · 6 Adapters."""
     return _stats_row([
         ("5", "Controls"),
         ("18", "CTS Cases"),
-        ("2699", "Tests"),
+        ("2703", "Tests"),
         ("6", "Adapters"),
     ])
 
@@ -889,8 +889,8 @@ def _stats_row(stats):
     stat_cells = []
     for val, lbl in stats:
         stat_cells.append(Paragraph(
-            f'<font size="22" color="#14B8A6"><b>{val}</b></font><br/>'
-            f'<font size="8" color="#64748B">{lbl}</font>',
+            f'<font size="22" color="#3FA383"><b>{val}</b></font><br/>'
+            f'<font size="8" color="#6E817A">{lbl}</font>',
             ParagraphStyle("SC", alignment=TA_CENTER, leading=16)
         ))
     t = Table([stat_cells], colWidths=[1.6 * inch] * len(stats))
@@ -1117,7 +1117,7 @@ def make_core_spec():
     story.append(_stats_row([
         ("5", "Controls"),
         ("18", "CTS Cases"),
-        ("2699", "Unit Tests"),
+        ("2703", "Unit Tests"),
         ("6", "Adapters"),
     ]))
     story.append(Spacer(1, 0.12 * inch))
@@ -1916,7 +1916,7 @@ def make_v13_overview():
         "A deterministic policy engine that produces stable trace output under identical input "
         "conditions (modulo timestamps and non-deterministic IDs).",
         "An 18-case conformance test suite (CTS) in machine-readable YAML plus a pytest failure "
-        "injection harness (2699 passing unit tests in the reference implementation).",
+        "injection harness (2703 passing unit tests in the reference implementation).",
         "10 canonical trace files in traces/ demonstrating real-world scenarios (eligibility, "
         "prior auth, claims status, bot-to-bot, audit gaps, and more).",
         "Six vendor adapters (VAPI, Twilio, Vonage, Retell, Amazon Connect, call-progress) "

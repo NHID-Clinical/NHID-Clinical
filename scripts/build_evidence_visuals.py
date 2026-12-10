@@ -385,9 +385,10 @@ def measure_scorecard() -> dict[str, Any]:
 # It is spelled out because this repository was carrying three different
 # estimators under the same labels. This file used round(), which is
 # half-to-even in Python, so p90 over 527 values landed one rank below the
-# nearest-rank value; src/pilot_measure.py averages its two middle values for a
-# median; experiments/call_bind/run.py indexed with int(0.95 × N), a floor. The
-# numbers were not comparable across figures even though the labels matched.
+# nearest-rank value; src/pilot_measure.py averaged its two middle values for a
+# median (now nearest-rank too, archive §19.46); experiments/call_bind/run.py
+# indexed with int(0.95 × N), a floor. The numbers were not comparable across
+# figures even though the labels matched.
 
 
 def _percentile_rank(p: float, n: int) -> int:

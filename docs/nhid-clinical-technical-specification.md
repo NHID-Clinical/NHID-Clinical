@@ -112,6 +112,32 @@ landing on the same turn yields `E = 0`. It is a statement about turn ordering, 
 sub-turn ordering. It also depends on the heard-disclosure rule above: a turn-0 disclosure
 that was interrupted and not heard does not satisfy `IL₀`.
 
+**What each term means in practice.** These describe what the reference implementation does
+(`src/pilot_measure.py`, `measure_call`, pinned by `tests/test_metric_definitions.py`). They
+clarify the formula above; they do not change it.
+
+- **A turn** is one record in the capture: one speaker's contribution, the calling agent's or
+  the receiver's. `turn_index` is 0-based and contiguous. `IL(turns)` is the position of the
+  disclosing record in the call, so it counts the receiver's turns as well as the agent's. A
+  source whose `turn_index` starts at 1 or has gaps is reported per call
+  (`turn_index_contract_ok`), not silently corrected.
+- **`t(connect)`** is the start time of the call's first turn (`timestamp` on record 0). The
+  capture format has no separate connect field.
+- **`t(disclosure)`** is the disclosing record's `disclosure_timestamp`, falling back to that
+  turn's start time. The capture format does not fix whether the stamp marks the start or the
+  end of the heard words; a report should say which its source records.
+- **`E` when no valid disclosure ever happens** covers the whole call: every turn precedes a
+  disclosure that never came, so every requested field counts. Such a call is also
+  right-censored for IL and falls in the `critical` reporting band.
+- **A field requested again** on a later turn counts again: `E` sums each turn's
+  `phi_accessed` list, so `member_id` asked for on two turns contributes 2.
+- **Percentiles and medians** use one estimator everywhere: nearest-rank, no interpolation,
+  the value at 1-based rank `ceil(p/100 × N)`. Published evidence figures rank censored calls
+  above every observed value and report only up to the highest identifiable percentile
+  (`(N − censored)/N`). Pilot aggregates enter a censored call at its call-end value, a lower
+  bound, so a pilot median is itself a lower bound whenever any call is censored, and is
+  flagged as one.
+
 Both anchors are required ATR-01 event fields, so IL is computable from any conformant audit
 trail with no human judgment involved — this determinism is what makes IL usable as a
 machine-scored metric rather than a subjective call-quality impression.

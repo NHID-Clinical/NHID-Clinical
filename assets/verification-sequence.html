@@ -13,10 +13,10 @@
 
     body {
       font-family: 'Inter', system-ui, sans-serif;
-      background: linear-gradient(135deg, #0B1220 0%, #1a2a3a 100%);
+      background: linear-gradient(135deg, #101B17 0%, #22322c 100%);
       min-height: 100vh;
       padding: 40px 20px;
-      color: #E2E8F0;
+      color: #E6ECEA;
     }
 
     .container {
@@ -28,7 +28,7 @@
       text-align: center;
       font-size: 2.2rem;
       margin-bottom: 1rem;
-      background: linear-gradient(135deg, #67E8F9, #14B8A6);
+      background: linear-gradient(135deg, #F0C06A, #3FA383);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -36,7 +36,7 @@
 
     .intro-text {
       text-align: center;
-      color: #94A3B8;
+      color: #9DAFA8;
       margin-bottom: 2rem;
       max-width: 700px;
       margin-left: auto;
@@ -74,21 +74,21 @@
       justify-content: center;
       font-weight: bold;
       font-size: 2.5rem;
-      background: linear-gradient(135deg, rgba(103, 232, 249, 0.1), rgba(20, 184, 166, 0.1));
+      background: linear-gradient(135deg, rgba(240, 192, 106, 0.1), rgba(63, 163, 131, 0.1));
       border: 2px solid;
-      border-image: linear-gradient(135deg, #67E8F9, #14B8A6) 1;
+      border-image: linear-gradient(135deg, #F0C06A, #3FA383) 1;
       position: relative;
       overflow: hidden;
       cursor: pointer;
       transition: all 0.3s ease;
-      box-shadow: 0 0 20px rgba(103, 232, 249, 0.2);
+      box-shadow: 0 0 20px rgba(240, 192, 106, 0.2);
     }
 
     .flow-node::before {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(135deg, rgba(103, 232, 249, 0.2), rgba(20, 184, 166, 0.1));
+      background: linear-gradient(135deg, rgba(240, 192, 106, 0.2), rgba(63, 163, 131, 0.1));
       border-radius: 20px;
       opacity: 0;
       transition: opacity 0.3s ease;
@@ -99,8 +99,8 @@
     }
 
     .flow-node.active {
-      background: linear-gradient(135deg, rgba(103, 232, 249, 0.3), rgba(20, 184, 166, 0.2));
-      box-shadow: 0 0 30px rgba(103, 232, 249, 0.4), inset 0 0 20px rgba(103, 232, 249, 0.1);
+      background: linear-gradient(135deg, rgba(240, 192, 106, 0.3), rgba(63, 163, 131, 0.2));
+      box-shadow: 0 0 30px rgba(240, 192, 106, 0.4), inset 0 0 20px rgba(240, 192, 106, 0.1);
       transform: scale(1.1);
     }
 
@@ -114,14 +114,14 @@
       font-size: 0.75rem;
       text-align: center;
       max-width: 80px;
-      color: #CBD5E1;
+      color: #D0DBD7;
       font-weight: 500;
     }
 
     .flow-arrow {
       width: 40px;
       height: 2px;
-      background: linear-gradient(90deg, #67E8F9, transparent);
+      background: linear-gradient(90deg, #F0C06A, transparent);
       position: relative;
       flex-shrink: 0;
     }
@@ -134,7 +134,7 @@
       transform: translateY(-50%);
       width: 0;
       height: 0;
-      border-left: 8px solid #67E8F9;
+      border-left: 8px solid #F0C06A;
       border-top: 4px solid transparent;
       border-bottom: 4px solid transparent;
     }
@@ -148,9 +148,9 @@
     }
 
     .details-panel {
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.8));
+      background: linear-gradient(135deg, rgba(37, 52, 46, 0.8), rgba(22, 35, 30, 0.8));
       border: 1px solid;
-      border-image: linear-gradient(135deg, #67E8F9, #14B8A6) 1;
+      border-image: linear-gradient(135deg, #F0C06A, #3FA383) 1;
       border-radius: 20px;
       padding: 2rem;
       backdrop-filter: blur(10px);
@@ -163,7 +163,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 50% 0%, rgba(103, 232, 249, 0.1), transparent);
+      background: radial-gradient(circle at 50% 0%, rgba(240, 192, 106, 0.1), transparent);
       pointer-events: none;
     }
 
@@ -183,24 +183,24 @@
       width: 50px;
       height: 50px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #67E8F9, #14B8A6);
+      background: linear-gradient(135deg, #F0C06A, #3FA383);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.5rem;
       font-weight: bold;
-      color: #0B1220;
+      color: #101B17;
       flex-shrink: 0;
     }
 
     .step-title {
       font-size: 1.4rem;
       font-weight: 600;
-      color: #F1F5F9;
+      color: #F3F7F6;
     }
 
     .step-description {
-      color: #CBD5E1;
+      color: #D0DBD7;
       line-height: 1.7;
       margin-bottom: 1.5rem;
       font-size: 0.95rem;
@@ -243,31 +243,31 @@
       font-weight: 500;
       cursor: pointer;
       transition: all 0.3s ease;
-      background: linear-gradient(135deg, #67E8F9, #14B8A6);
-      color: #0B1220;
+      background: linear-gradient(135deg, #F0C06A, #3FA383);
+      color: #101B17;
     }
 
     button:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(103, 232, 249, 0.3);
+      box-shadow: 0 10px 25px rgba(240, 192, 106, 0.3);
     }
 
     button.secondary {
-      background: linear-gradient(135deg, rgba(103, 232, 249, 0.2), rgba(20, 184, 166, 0.1));
-      color: #67E8F9;
-      border: 1px solid #67E8F9;
+      background: linear-gradient(135deg, rgba(240, 192, 106, 0.2), rgba(63, 163, 131, 0.1));
+      color: #F0C06A;
+      border: 1px solid #F0C06A;
     }
 
     .footer-note {
       text-align: center;
-      color: #64748B;
+      color: #6E817A;
       font-size: 0.9rem;
       margin-top: 2rem;
       line-height: 1.6;
     }
 
     .footer-note strong {
-      color: #67E8F9;
+      color: #F0C06A;
     }
 
     @media (max-width: 768px) {
@@ -298,7 +298,7 @@
 
     <div class="intro-text">
       <p><strong>Every step is a precondition for the next.</strong> A failure at any stage stops the call from reaching the healthcare system — and produces an audit event either way.</p>
-      <p style="margin-top: 1rem; font-size: 0.9rem; color: #64748B;">TrustLayer runs the same deterministic controls as the open framework — this module adds operations around them, not different rules.</p>
+      <p style="margin-top: 1rem; font-size: 0.9rem; color: #6E817A;">TrustLayer runs the same deterministic controls as the open framework — this module adds operations around them, not different rules.</p>
     </div>
 
     <div class="sequence-wrapper">

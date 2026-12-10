@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620" font-family="Inter, system-ui, sans-serif" role="img" aria-label="Call Authorization Score tiers and outcomes">
   <defs>
     <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#3B82F6;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#1D4ED8;stop-opacity:1" />
+      <stop offset="0%" style="stop-color:#E8AB49;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#CA8D2B;stop-opacity:1" />
     </linearGradient>
     <linearGradient id="greenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" style="stop-color:#10B981;stop-opacity:1" />
@@ -27,7 +27,7 @@
   </defs>
 
   <!-- Background -->
-  <rect width="800" height="620" fill="#0B1220"/>
+  <rect width="800" height="620" fill="#101B17"/>
 
   <!-- Header Banner -->
   <rect x="0" y="0" width="800" height="60" fill="url(#blueGrad)" filter="url(#shadow2)"/>
@@ -35,7 +35,7 @@
     Call Authorization Score (CAS) — Tier Thresholds
   </text>
 
-  <text x="400" y="84" font-size="13" fill="#94A3B8" text-anchor="middle">CAS is a 0.0–1.0 composite score; the band it falls in determines the call's outcome.</text>
+  <text x="400" y="84" font-size="13" fill="#9DAFA8" text-anchor="middle">CAS is a 0.0–1.0 composite score; the band it falls in determines the call's outcome.</text>
 
   <!-- Tier 1: Verified Trust -->
   <g filter="url(#shadow2)">
@@ -54,8 +54,8 @@
     <path d="M55 191 L745 191" stroke="#FFFFFF" stroke-width="1.5" fill="none" opacity="0.3"/>
   </g>
   <text x="70" y="210" font-size="15" font-weight="bold" fill="white">CAS &#8805; 0.75 — Conditional Trust  (L1)</text>
-  <text x="70" y="232" font-size="12.5" fill="#DCEEFB">Access granted with reduced scope or added monitoring. Strong but not perfect signal —</text>
-  <text x="70" y="246" font-size="12.5" fill="#DCEEFB">e.g. valid identity with a minor behavioral flag, or vice versa.</text>
+  <text x="70" y="232" font-size="12.5" fill="#E4F3EE">Access granted with reduced scope or added monitoring. Strong but not perfect signal —</text>
+  <text x="70" y="246" font-size="12.5" fill="#E4F3EE">e.g. valid identity with a minor behavioral flag, or vice versa.</text>
 
   <!-- Tier 3: Review Required -->
   <g filter="url(#shadow2)">
@@ -89,13 +89,13 @@
 
   <!-- Footer note -->
   <g filter="url(#shadow2)">
-    <rect x="50" y="508" width="700" height="62" rx="6" fill="#1E293B" opacity="0.6" stroke="#3B82F6" stroke-width="1.5"/>
+    <rect x="50" y="508" width="700" height="62" rx="6" fill="#25342E" opacity="0.6" stroke="#E8AB49" stroke-width="1.5"/>
     <rect x="50" y="508" width="700" height="62" rx="6" fill="url(#glassOverlay2)"/>
     <path d="M55 513 L745 513" stroke="#FFFFFF" stroke-width="1" fill="none" opacity="0.25"/>
   </g>
-  <text x="70" y="530" font-size="12.5" fill="#E0F2F1" font-weight="bold">Inputs to the score (src/nhid_cas.py)</text>
-  <text x="70" y="550" font-size="12" fill="#CBD5E1">v1.3 behavioral conformance (IDG-01/PDX-01/DBC-01/EIT-01) blended with, where present,</text>
-  <text x="70" y="564" font-size="12" fill="#CBD5E1">v2 cryptographic identity verification (passport validity, NPI binding, scope, nonce match).</text>
+  <text x="70" y="530" font-size="12.5" fill="#E4EEEA" font-weight="bold">Inputs to the score (src/nhid_cas.py)</text>
+  <text x="70" y="550" font-size="12" fill="#D0DBD7">v1.3 behavioral conformance (IDG-01/PDX-01/DBC-01/EIT-01) blended with, where present,</text>
+  <text x="70" y="564" font-size="12" fill="#D0DBD7">v2 cryptographic identity verification (passport validity, NPI binding, scope, nonce match).</text>
 
-  <text x="400" y="600" font-size="12.5" fill="#94A3B8" text-anchor="middle">Reference implementation: src/nhid_cas.py · 38 dedicated tests · thresholds tunable per deployment</text>
+  <text x="400" y="600" font-size="12.5" fill="#9DAFA8" text-anchor="middle">Reference implementation: src/nhid_cas.py · 38 dedicated tests · thresholds tunable per deployment</text>
 </svg>

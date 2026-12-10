@@ -2,9 +2,9 @@
   <!-- Glass shield + voice waveform motif, for conformance/audit surfaces. -->
   <defs>
     <linearGradient id="sGlass" x1="0.2" y1="0" x2="0.85" y2="1">
-      <stop offset="0" stop-color="#b8c9dd" stop-opacity="0.85"/>
-      <stop offset="0.45" stop-color="#5f7fa5" stop-opacity="0.92"/>
-      <stop offset="1" stop-color="#2c4a6e" stop-opacity="0.95"/>
+      <stop offset="0" stop-color="#c1d4cd" stop-opacity="0.85"/>
+      <stop offset="0.45" stop-color="#709387" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#3d5e51" stop-opacity="0.95"/>
     </linearGradient>
     <linearGradient id="sEdge" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0.7"/>
@@ -23,7 +23,7 @@
   <path d="M240 30 C296 60 356 74 420 79 C424 170 420 250 402 318 C300 290 180 300 70 250 C62 190 58 130 60 79 C124 74 184 60 240 30 Z"
         fill="url(#sSheen)"/>
   <!-- Waveform -->
-  <g stroke="#f2f7fc" stroke-width="7" stroke-linecap="round" opacity="0.95">
+  <g stroke="#f5f9f8" stroke-width="7" stroke-linecap="round" opacity="0.95">
     <line x1="96"  y1="272" x2="96"  y2="288"/>
     <line x1="118" y1="266" x2="118" y2="294"/>
     <line x1="140" y1="256" x2="140" y2="304"/>

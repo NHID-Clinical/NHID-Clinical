@@ -28,9 +28,9 @@ TEMPLATE = """<!doctype html>
 <style>
   body {{ font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0;
          min-height: 100vh; display: grid; place-items: center; padding: 2rem;
-         background: #fbfbfa; color: #14202a; }}
+         background: #fbfbfa; color: #192520; }}
   main {{ max-width: 32rem; text-align: center; }}
-  a {{ color: #0d7c86; font-weight: 600; }}
+  a {{ color: #2b6852; font-weight: 600; }}
 </style>
 </head>
 <body>
