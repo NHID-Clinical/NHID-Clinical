@@ -19,10 +19,10 @@ Source: Google Fonts (fonts.gstatic.com). No modifications made.
 
 The website's own faces, served from this origin instead of Google Fonts:
 
-- **Space Grotesk** (variable, 300–700) — © The Space Grotesk Project Authors
-  (https://github.com/floriankarsten/space-grotesk). Headings.
-- **Inter** (variable, 100–900) — © The Inter Project Authors
-  (https://github.com/rsms/inter). Body text.
+- **IBM Plex Sans Condensed** (Medium/SemiBold/Bold) — © IBM Corp.
+  (https://github.com/IBM/plex). Headings.
+- **IBM Plex Sans** (Regular/Italic/Medium/SemiBold/Bold) — © IBM Corp.
+  (https://github.com/IBM/plex). Body text.
 - **IBM Plex Mono** (Regular/Medium) — © IBM Corp.
   (https://github.com/IBM/plex). Code and control IDs.
 

@@ -412,11 +412,10 @@ def test_the_reveal_animation_never_hides_content():
 
 
 def test_font_families():
-    """Three families, each with one job. Space Grotesk sets headings (the
-    30 Oct 2026 drafting redesign, assets/css/drafting.css), Inter sets body
-    text, IBM Plex Mono sets code and control IDs. The 25 Oct audit had cut
-    the site to Inter alone; headings were reopened on purpose, body text was
-    not. Raleway, the family the audit removed, stays out.
+    """One family, IBM Plex, three faces, each with one job (archive §19.48):
+    IBM Plex Sans Condensed sets headings, IBM Plex Sans sets body text, IBM
+    Plex Mono sets code and control IDs. Raleway, the family the 25 Oct audit
+    removed, stays out.
 
     The faces are served from this origin (assets/fonts/web/fonts.css), not
     from Google Fonts: a page view no longer reaches a third-party host
@@ -424,7 +423,7 @@ def test_font_families():
     assert "Raleway" not in read("nhid-clinical-ui.css")
     sheet = read("assets/fonts/web/fonts.css")
     families = sorted(set(re.findall(r'font-family: "([^"]+)"', sheet)))
-    assert families == ["IBM Plex Mono", "Inter", "Space Grotesk"], f"fonts.css declares {families}"
+    assert families == ["IBM Plex Mono", "IBM Plex Sans", "IBM Plex Sans Condensed"], f"fonts.css declares {families}"
     for src in re.findall(r"url\(([^)]+)\)", sheet):
         assert src.startswith("/assets/fonts/web/"), f"{src}: must be absolute, the build bundles this sheet"
         assert os.path.isfile(os.path.join(REPO_ROOT, src.lstrip("/"))), f"{src} is missing"

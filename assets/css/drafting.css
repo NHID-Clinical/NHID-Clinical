@@ -5,7 +5,7 @@
    template's structure, not its content. What carries over:
 
      1. thin vertical column rules behind bands, lined up with the content width
-     2. light, large headings in Space Grotesk; small uppercase labels
+     2. large headings in IBM Plex Sans Condensed; small uppercase labels
      3. square tiles separated by a 2px hairline gap, instead of floating cards
      4. spec-sheet rows: a label, a value, a hairline between rows
      5. outlined pill tags for kickers and control IDs
@@ -17,12 +17,12 @@
    the existing tokens so the dark theme follows; the few fixed navy values are
    the instrument palette's own (--inst-*).
 
-   Headings use Space Grotesk; body text stays Inter and code stays IBM Plex
-   Mono. That reverses the 25 Oct audit's one-font rule for headings only;
+   Headings use IBM Plex Sans Condensed, body text IBM Plex Sans and code IBM
+   Plex Mono (archive §19.48; was Space Grotesk + Inter). That reverses the 25 Oct audit's one-font rule for headings only;
    tests/test_site_navigation.py::test_font_families records it.             */
 
 :root {
-  --display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+  --display: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
   --font-display: var(--display);
   --radius: 3px;
   --radius-lg: 3px;
@@ -52,13 +52,13 @@ h1, h2, h3, h4,
 .brand strong {
   font-family: var(--display);
 }
-h1 { font-weight: 400; letter-spacing: -0.035em; }
-h2 { font-weight: 400; letter-spacing: -0.025em; }
-h3, h4 { font-weight: 500; letter-spacing: -0.015em; }
-.hero-band h1 { font-weight: 400; letter-spacing: -0.04em; line-height: 1.02; }
-.inner-hero h1, .page-doc .inner-hero h1, .page-doc .inner-hero .page-heading { font-weight: 400; letter-spacing: -0.035em; }
+h1 { font-weight: 600; letter-spacing: -0.015em; }
+h2 { font-weight: 600; letter-spacing: -0.01em; }
+h3, h4 { font-weight: 600; letter-spacing: -0.005em; }
+.hero-band h1 { font-weight: 600; letter-spacing: -0.02em; line-height: 1.0; }
+.inner-hero h1, .page-doc .inner-hero h1, .page-doc .inner-hero .page-heading { font-weight: 600; letter-spacing: -0.015em; }
 .act-head h2, .cta-band h2, .page-doc .page-close .closing-panel h2 {
-  font-size: clamp(1.75rem, 3.1vw, 2.75rem); line-height: 1.08; font-weight: 400; letter-spacing: -0.03em;
+  font-size: clamp(1.75rem, 3.1vw, 2.75rem); line-height: 1.08; font-weight: 600; letter-spacing: -0.015em;
 }
 
 /* ── Column rules ─────────────────────────────────────────────────────────── */
@@ -210,7 +210,7 @@ h3, h4 { font-weight: 500; letter-spacing: -0.015em; }
 .footer-copy .footer-demo-note, [data-theme="dark"] .footer-demo-note { color: var(--inst-text-muted); }
 .footer-wordmark {
   margin-top: 2.5rem; padding-bottom: 0.5rem;
-  font-family: var(--display); font-weight: 500; letter-spacing: -0.05em; line-height: 0.78;
+  font-family: var(--display); font-weight: 500; letter-spacing: -0.03em; line-height: 0.78;
   font-size: clamp(3rem, 12.6vw, 10.75rem); white-space: nowrap; color: #28493d;
   user-select: none;
 }
