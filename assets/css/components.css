@@ -89,7 +89,7 @@
    -------------------------------------------------------------------------- */
 
 .display-title {
-  font-family: var(--sans);
+  font-family: var(--display);
   font-weight: 700;
   font-size: clamp(2.5rem, 5vw, 4.5rem);
   line-height: 1.02;
@@ -2475,3 +2475,24 @@ caption.visually-hidden {
 /* A three-station strip takes three columns. */
 .flow.flow-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 1060px) { .flow.flow-3 { grid-template-columns: 1fr; } }
+
+/* Who is on the call: the homepage scene (line art, tokens only so it follows the theme) */
+.call-scene { margin-bottom: 1.5rem; }
+.call-scene svg * { vector-effect: non-scaling-stroke; }
+.scene-floor   { stroke: var(--line); stroke-width: 1.5; }
+.scene-ink     { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.scene-thick   { stroke-width: 4; }
+.scene-fill-mist  { fill: var(--mist); }
+.scene-fill-paper { fill: var(--paper); }
+.scene-fill-greensoft { fill: var(--teal-soft); }
+.scene-dot     { fill: var(--ink); }
+.scene-green   { fill: var(--teal); }
+.scene-green-line { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.scene-amber   { fill: var(--blue); }
+.scene-amber-line { fill: none; stroke: var(--blue); stroke-width: 2.5; stroke-linecap: round; }
+.scene-voice   { fill: none; stroke: var(--teal); stroke-width: 2.5; stroke-linecap: round; }
+.scene-held    { stroke-dasharray: 2 7; opacity: .45; }
+.scene-barrier { stroke: var(--blue); stroke-width: 4; stroke-linecap: round; }
+.scene-row     { font-family: var(--sans); font-size: 14px; fill: var(--ink); }
+.scene-kicker  { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; fill: var(--teal); }
+.scene-caption { font-family: var(--sans); font-size: 14px; fill: var(--body); }

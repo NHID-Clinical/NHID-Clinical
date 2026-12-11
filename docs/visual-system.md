@@ -94,12 +94,12 @@ retired.
 
 ## 3. Typography
 
-Three faces, already loaded by the site:
+One family, IBM Plex, already loaded by the site (archive §19.48):
 
 | Face | Use |
 | :--- | :--- |
-| **Raleway** 600–800 | Display headings only. Rare inside figures. |
-| **Inter** 400–700 | Box titles, labels, explanatory text. |
+| **IBM Plex Sans Condensed** 500–700 | Display and section headings. Rare inside figures. |
+| **IBM Plex Sans** 400–700 | Box titles, labels, explanatory text, body copy. |
 | **IBM Plex Mono** 400–500 | Control IDs, reason codes, scenario IDs, counts, actions, commands, file paths. |
 
 The monospace rule is load-bearing: anything a reader could paste into a
