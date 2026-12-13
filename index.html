@@ -28,7 +28,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f4ec"/>
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1714"/>
   <meta name="color-scheme" content="light dark"/>
-  <link rel="preload" href="/assets/fonts/web/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href="/assets/fonts/web/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="stylesheet" href="/assets/fonts/web/fonts.css"/>
   <link rel="stylesheet" href="/nhid-clinical-ui.css"/>
   <link rel="stylesheet" href="/assets/css/premium.css"/>
@@ -285,6 +285,65 @@
           <p class="act-lead">Impersonation latency is the time between the call connecting and the agent disclosing that it is automated: <code>IL = t(disclosure) &minus; t(connect)</code>, counted in conversational turns, with a target of zero. The harm is what moves inside that interval: protected data requested before the representative knows what is asking, which PDX-01 gates. A disclosure the representative interrupted before it was heard does not count; the clock keeps running.</p>
         </div>
       </div>
+      <figure class="figure-frame call-scene reveal">
+        <svg viewBox="0 0 880 300" role="img" aria-labelledby="scene-title scene-desc" style="width:100%;height:auto;display:block">
+          <title id="scene-title">Who is on the call</title>
+          <desc id="scene-desc">A line drawing of the call this project is about. On the left, an AI caller-agent holds a phone handset and speaks; it claims to call for a provider. Its voice travels right to a gate in the middle, where two checks, identity and authority, are still open. Past the gate the line fades: nothing is released yet. On the right, the payer representative who received the call sits at a desk with a headset, beside a locked patient record holding eligibility and claim status.</desc>
+
+          <line x1="24" y1="232" x2="856" y2="232" class="scene-floor"/>
+
+          <!-- Caller-agent -->
+          <line x1="120" y1="52" x2="120" y2="70" class="scene-ink"/>
+          <circle cx="120" cy="47" r="5" class="scene-green"/>
+          <rect x="82" y="70" width="76" height="58" rx="16" class="scene-ink scene-fill-mist"/>
+          <circle cx="106" cy="96" r="5" class="scene-dot"/>
+          <circle cx="134" cy="96" r="5" class="scene-dot"/>
+          <line x1="108" y1="113" x2="132" y2="113" class="scene-ink"/>
+          <rect x="72" y="136" width="96" height="88" rx="18" class="scene-ink scene-fill-paper"/>
+          <rect x="98" y="154" width="44" height="26" rx="5" class="scene-green-line"/>
+          <path d="M104 167 h6 l3 -6 l4 12 l4 -10 l3 4 h12" class="scene-green-line"/>
+          <path d="M168 176 Q192 170 190 136" class="scene-ink"/>
+          <rect x="178" y="84" width="16" height="48" rx="7" transform="rotate(-18 186 108)" class="scene-ink scene-fill-mist"/>
+
+          <!-- Voice line -->
+          <path d="M212 104 C232 86, 248 122, 268 104 S304 86, 324 104 S344 118, 352 104" class="scene-voice"/>
+
+          <!-- The check -->
+          <rect x="360" y="66" width="14" height="166" rx="4" class="scene-ink scene-fill-mist"/>
+          <rect x="506" y="66" width="14" height="166" rx="4" class="scene-ink scene-fill-mist"/>
+          <rect x="350" y="50" width="180" height="18" rx="5" class="scene-amber"/>
+          <rect x="390" y="86" width="100" height="96" rx="10" class="scene-ink scene-fill-paper"/>
+          <rect x="402" y="102" width="16" height="16" rx="3" class="scene-ink"/>
+          <text x="426" y="115" class="scene-row">Identity</text>
+          <rect x="402" y="140" width="16" height="16" rx="3" class="scene-ink"/>
+          <text x="426" y="153" class="scene-row">Authority</text>
+          <line x1="374" y1="206" x2="506" y2="206" class="scene-barrier"/>
+
+          <!-- Held: nothing released past the gate -->
+          <path d="M528 104 C548 90, 560 118, 580 104 S612 92, 628 104" class="scene-voice scene-held"/>
+
+          <!-- Payer representative -->
+          <path d="M650 224 Q650 152 692 146 Q734 152 734 224" class="scene-ink scene-fill-mist"/>
+          <circle cx="692" cy="114" r="22" class="scene-ink scene-fill-paper"/>
+          <path d="M668 114 a24 24 0 0 1 48 0" class="scene-ink scene-thick"/>
+          <path d="M670 120 q2 16 18 18" class="scene-ink"/>
+          <rect x="640" y="198" width="216" height="10" rx="3" class="scene-ink scene-fill-mist"/>
+          <rect x="790" y="128" width="58" height="44" rx="6" class="scene-ink scene-fill-paper"/>
+          <line x1="819" y1="172" x2="819" y2="198" class="scene-ink"/>
+          <rect x="742" y="170" width="40" height="28" rx="3" class="scene-ink scene-fill-greensoft"/>
+          <path d="M756 180 v-5 a6 6 0 0 1 12 0 v5" class="scene-amber-line"/>
+          <rect x="752" y="180" width="20" height="13" rx="2" class="scene-amber"/>
+
+          <!-- Labels -->
+          <text x="120" y="262" text-anchor="middle" class="scene-kicker">CALLER-AGENT</text>
+          <text x="120" y="284" text-anchor="middle" class="scene-caption">Says it calls for a provider</text>
+          <text x="440" y="262" text-anchor="middle" class="scene-kicker">THE CHECK</text>
+          <text x="440" y="284" text-anchor="middle" class="scene-caption">Identity, then authority, before disclosure</text>
+          <text x="748" y="262" text-anchor="middle" class="scene-kicker">PAYER REPRESENTATIVE</text>
+          <text x="748" y="284" text-anchor="middle" class="scene-caption">Receives the call, holds the record</text>
+        </svg>
+        <figcaption>The caller-agent places the call; the payer representative receives it. A named provider and a confident voice are claims. The check settles who is calling and whether they may hear this patient's record before anything is released.</figcaption>
+      </figure>
       <figure class="figure-frame imp-model reveal">
         <svg viewBox="0 0 880 440" role="img" aria-labelledby="imp-title imp-desc" style="width:100%;height:auto;display:block">
           <title id="imp-title">Impersonation latency, and the exposure inside it</title>

@@ -42,7 +42,7 @@
      this file (Inter). Custom properties resolve at use time, so that
      later definition wins everywhere and this one was dead. Removed to stop
      the file appearing to set two different display faces. */
-  --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   /* aliases for inner page compatibility */
   --text: var(--ink-soft);
@@ -1742,7 +1742,7 @@ iframe[src*="elevenlabs.io"] {
    Clutch-inspired refinement layer — calm, airy, premium (2026-07)
    ═══════════════════════════════════════════════════════════════════════ */
 :root {
-  --display: "Inter", system-ui, -apple-system, sans-serif;  /* one family for display and body; Plex Mono for code and control IDs */
+  --display: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;  /* IBM Plex throughout: Condensed for display, Sans for body, Mono for code and control IDs */
   --cyan: #F0C06A;
   --teal-bright: #3FA383;
   --glow-teal: rgba(63, 163, 131, 0.26);

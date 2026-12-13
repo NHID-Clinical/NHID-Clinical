@@ -12,7 +12,7 @@
  * instead of 165 KB). Twelve full-colour cards added 2 MB to a Pages artifact
  * that CI caps at 40 MB.
  *
- * Fonts are the repository's own Inter and IBM Plex Mono files, loaded from
+ * Fonts are the repository's own IBM Plex files (Sans Condensed, Sans, Mono), loaded from
  * disk, so a render does not depend on Google Fonts being reachable.
  */
 const fs = require('fs');
@@ -25,16 +25,17 @@ const pages = JSON.parse(fs.readFileSync(path.join(__dirname, 'pages.json'), 'ut
 // Embedded as data URLs: a page set with setContent() cannot fetch file:// fonts,
 // and a silent fallback would ship a card in the wrong typeface.
 const font = (f) => 'data:font/ttf;base64,' + fs.readFileSync(path.join(ROOT, 'assets/fonts', f)).toString('base64');
+const woff = (f) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(ROOT, 'assets/fonts/web', f)).toString('base64');
 const logo = fs.readFileSync(path.join(ROOT, 'assets/brand/logo-mark-dark.svg'), 'utf8');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const card = (row) => `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:Inter;font-weight:400;src:url(${font('Inter-Regular.ttf')})}
-@font-face{font-family:Inter;font-weight:600;src:url(${font('Inter-SemiBold.ttf')})}
-@font-face{font-family:Inter;font-weight:700;src:url(${font('Inter-Bold.ttf')})}
+@font-face{font-family:Plexsans;font-weight:400;src:url(${woff('ibm-plex-sans-latin-400-normal.woff2')})}
+@font-face{font-family:Plexsans;font-weight:600;src:url(${woff('ibm-plex-sans-condensed-latin-600-normal.woff2')})}
+@font-face{font-family:Plexsans;font-weight:700;src:url(${woff('ibm-plex-sans-condensed-latin-700-normal.woff2')})}
 @font-face{font-family:Plex;font-weight:400;src:url(${font('IBMPlexMono-Regular.ttf')})}
 *{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;overflow:hidden;font-family:Inter,sans-serif;color:#f6f8f7;
+body{width:1200px;height:630px;overflow:hidden;font-family:Plexsans,sans-serif;color:#f6f8f7;
   background:radial-gradient(900px 520px at 88% 8%,rgba(30, 90, 74,.42),transparent 70%),#13231d;
   position:relative}
 /* drafting grid: four columns, as on the site */
@@ -73,7 +74,7 @@ const QUANTIZE = [
     await page.setContent(card(row), { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     const missing = await page.evaluate(() =>
-      ['700 60px Inter', '400 22px Plex'].filter((f) => !document.fonts.check(f)));
+      ['700 60px Plexsans', '400 22px Plex'].filter((f) => !document.fonts.check(f)));
     if (missing.length) throw new Error(`fonts not loaded for ${route}: ${missing}`);
     const overflow = await page.evaluate(() => {
       const w = document.querySelector('.wrap').getBoundingClientRect();

@@ -2492,6 +2492,27 @@ binding constraint is not a missing capability.
 The gating item is recorded in §20.1 as the top priority, above every technical item, because it is
 not a technical item.
 
+### 19.48 Type moves to IBM Plex, and the homepage gets a scene — 2026-12-11
+
+Three pairings were rendered on the live homepage and specification (Bricolage Grotesque +
+Public Sans; Archivo + Source Serif 4; IBM Plex Sans Condensed + IBM Plex Sans). The owner
+chose **IBM Plex**: one family for the whole site, read as forms and records, and already
+present as Plex Mono for control IDs.
+
+Decided:
+- headings `IBM Plex Sans Condensed` (500–700), body `IBM Plex Sans` (400–700, italic 400), code
+  and control IDs `IBM Plex Mono`; Space Grotesk and Inter are removed from the site and the OG
+  cards, self-hosted woff2 as before (`assets/fonts/web/fonts.css`), and
+  `tests/test_site_navigation.py::test_font_families` pins the three faces;
+- headings move from weight 400 to 600 with less negative tracking, to suit the condensed face;
+- the PDF suite keeps its vendored TrueType faces for now; moving it to Plex needs Plex TTFs.
+
+The homepage "The problem" section gains a line-art figure, *Who is on the call*: the
+caller-agent places the call, a gate with two open checks (identity, authority) holds it, and
+the payer representative who received it sits beside a locked record. Canonical direction
+only (CLAUDE.md §1); drawn with tokens, so it follows light and dark. No claim, control or
+outcome changes.
+
 ### 19.47 The brand palette moves to Ledger — 2026-12-10
 
 The navy/steel-blue/teal palette read as generic health-tech. Three candidates were rendered
