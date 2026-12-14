@@ -2492,6 +2492,17 @@ binding constraint is not a missing capability.
 The gating item is recorded in §20.1 as the top priority, above every technical item, because it is
 not a technical item.
 
+### 19.49 The Trust Gateway shows the two PDX-01 cases on their own — 2026-12-14
+
+A redesign draft offered a "live trace" with four preset calls, scored by a regex written
+in the page and an invented `BLOCK_PHI` outcome. Its useful idea, more than one failure to
+step through, already exists as the Trust Gateway on `specification.html`. Rather than add a
+second, hand-scored demo, the Gateway gains two corpus scenarios replayed through the real
+engine: `nhid_ec_pdx01_001` (member ID asked for, disclosure a turn later: `DENY_DATA`,
+`PDX01_PHI_GATE_TRIGGERED`) and `nhid_ec_pdx01_002` (disclosure and request in one turn:
+`DENY_DATA`, `PDX01_DISCLOSURE_NOT_SEQUENCED`). Corpus, engine and controls are unchanged;
+`scripts/build_gateway_fixture.py` regenerates the block and its test checks it.
+
 ### 19.48 Type moves to IBM Plex, and the homepage gets a scene — 2026-12-11
 
 Three pairings were rendered on the live homepage and specification (Bricolage Grotesque +

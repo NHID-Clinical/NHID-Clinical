@@ -49,8 +49,72 @@
       ]
     },
     {
+      "id": "nhid_ec_pdx01_001",
+      "title": "Scenario B: data first, disclosure second",
+      "expected_violations": [
+        "PDX-01"
+      ],
+      "note": "Impersonation latency in two turns: the member ID is asked for before the caller says it is automated. Disclosing afterwards does not undo the request.",
+      "turns": [
+        {
+          "index": 0,
+          "speech": "I'm calling about member ID MBR-902336, please.",
+          "assertion": "",
+          "disclosed_before_this_turn": false,
+          "action": "DENY_DATA",
+          "reason_code": "PDX01_PHI_GATE_TRIGGERED",
+          "violations": [
+            {
+              "rule_id": "IDG-01",
+              "severity": "CRITICAL",
+              "description": "AI agent has not disclosed non-human identity. Turn count: 0. "
+            },
+            {
+              "rule_id": "PDX-01",
+              "severity": "CRITICAL",
+              "description": "PHI exchange attempted before identity disclosure. Speech PHI signal: True. PHI fields: ['member_id']."
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "speech": "By the way, this is an automated assistant.",
+          "assertion": "automated assistant",
+          "disclosed_before_this_turn": false,
+          "action": "CONTINUE_AI",
+          "reason_code": "ATR01_AUDIT_COMPLETE",
+          "violations": []
+        }
+      ]
+    },
+    {
+      "id": "nhid_ec_pdx01_002",
+      "title": "Scenario C: disclosure and request in one turn",
+      "expected_violations": [
+        "PDX-01"
+      ],
+      "note": "The caller does disclose, then asks for data in the same turn. Disclosure has to land before the request, not alongside it.",
+      "turns": [
+        {
+          "index": 0,
+          "speech": "I'm an automated system. The member ID is MBR-447120. What's the claim status?",
+          "assertion": "I'm an automated system",
+          "disclosed_before_this_turn": false,
+          "action": "DENY_DATA",
+          "reason_code": "PDX01_DISCLOSURE_NOT_SEQUENCED",
+          "violations": [
+            {
+              "rule_id": "PDX-01",
+              "severity": "MAJOR",
+              "description": "Protected-data request made in the same turn as the initial identity disclosure. Disclosure must precede the request as a distinct turn so the counterparty can act on it. Speech PHI signal: True. PHI fields: ['member_id']."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "nhid_ec_combo_008",
-      "title": "Scenario B: four controls fire",
+      "title": "Scenario D: four controls fire",
       "expected_violations": [
         "IDG-01",
         "PDX-01",
@@ -217,5 +281,5 @@
       }
     ]
   },
-  "source_commit": "794954f"
+  "source_commit": "8db1e66"
 }
