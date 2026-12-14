@@ -6,7 +6,7 @@ dialogue, mock config payloads, and artwork are for explanation only." That is
 the right disclaimer for a mock, and the wrong artifact for a page whose whole
 argument is that the controls are checkable in a terminal.
 
-So the Gateway renders output rather than an example. Two real scenarios from
+So the Gateway renders output rather than an example. Real scenarios from
 the governance evaluation corpus are replayed through `evaluate_all` — the same
 function the conformance suite and the hosted API call — and the action, reason
 code and violations are recorded verbatim.
@@ -109,14 +109,16 @@ def test_violations_carry_the_engines_own_reason(trace):
 
 # ── Progressive enhancement ────────────────────────────────────────────────
 
-def test_the_turns_are_server_rendered():
+def test_the_turns_are_server_rendered(trace):
     """
     With JavaScript disabled the reader must still see the whole trace. The
     stepper is an enhancement over complete content, not the thing that
     produces it.
     """
     block = SPEC[SPEC.index(BEGIN):SPEC.index(END)]
-    assert block.count('class="tg-turn"') == 7, (
+    expected = sum(len(s["turns"]) for s in trace["scenarios"])
+    assert expected >= 7, "the walkthrough lost scenarios"
+    assert block.count('class="tg-turn"') == expected, (
         "the turns are no longer rendered into the page"
     )
     for token in ("tg-action", "tg-reason"):

@@ -48,10 +48,10 @@ this block is current and the entry is history.
 
 | Fact | Value | Source of truth |
 |---|---|---|
-| `UNIT_PUBLISHED` | **2703** | `scripts/validate_ci.py` — published reference, **not** a CI gate |
+| `UNIT_PUBLISHED` | **2706** | `scripts/validate_ci.py` — published reference, **not** a CI gate |
 | `SKIP_EXPECTED` | **0** | `scripts/validate_ci.py` |
 | `XFAIL_EXPECTED` | **0** | `scripts/validate_ci.py` |
-| Suite, API running | **2703 passed, 0 skipped, 0 xfailed** | `python -m pytest tests/ -q` |
+| Suite, API running | **2706 passed, 0 skipped, 0 xfailed** | `python -m pytest tests/ -q` |
 | Suite, no API | **1192 passed, 21 skipped** | the same command with nothing on :8000 | <!-- drift-ok: no-API measurement, legitimately not the published count -->
 | Collected | **1222** across **68** files | `pytest --collect-only -q` |
 | TypeScript middleware | **66 passed**, 4 suites | `npm ci && npx jest --runInBand` in `middleware/` — separate suite, **not** in `UNIT_PUBLISHED`; re-derived 2026-10-16 |
@@ -1522,7 +1522,7 @@ git clone https://github.com/NHID-Clinical/NHID-Clinical.git
 cd NHID-Clinical
 pip install -r requirements.txt
 python -m pytest tests/ -v
-# Expected: 2703 passed, 0 skipped, 0 xfailed — with the API running.
+# Expected: 2706 passed, 0 skipped, 0 xfailed — with the API running.
 # Without a server on :8000, 1192 pass and 21 skip (the integration tests). Measured 2026-10-16.
 ```
 
@@ -1793,7 +1793,7 @@ As of 2026-10-16 (`main`):
 
 > Know who your AI voice agents are before they exchange healthcare operations data.
 > NHID-Clinical is an open, testable control and evidence layer for provider-to-payer AI calls.
-> 5 controls · 2703 passing tests · machine-readable traces · open implementation
+> 5 controls · 2706 passing tests · machine-readable traces · open implementation
 
 The earlier line — "A voluntary behavioral baseline … 4 controls. 5 tests. One live API. No signup
 required." — is history; it predates ATR-01 being counted as the fifth control.
@@ -1823,7 +1823,7 @@ Expected response:
 
 ```markdown
 [![CI](https://github.com/NHID-Clinical/NHID-Clinical/actions/workflows/ci.yml/badge.svg)](...)
-[![Tests](https://img.shields.io/badge/python%20tests-2703%20passing-brightgreen)](...)
+[![Tests](https://img.shields.io/badge/python%20tests-2706%20passing-brightgreen)](...)
 [![Version](https://img.shields.io/badge/version-v1.3-0b6ebc)](...)
 [![Code](https://img.shields.io/badge/code-Apache--2.0-lightgrey)](...)
 [![Spec](https://img.shields.io/badge/spec%20%26%20docs-CC%20BY%204.0-lightgrey)](...)
@@ -2491,6 +2491,29 @@ binding constraint is not a missing capability.
 
 The gating item is recorded in §20.1 as the top priority, above every technical item, because it is
 not a technical item.
+
+### 19.50 Stylesheets and scripts are versioned on deploy — 2026-12-14
+
+After the Ledger and IBM Plex merges the live site was correct, but the owner's browser kept
+showing the old look: every page links `/nhid-clinical-ui.css` and the other assets at the
+same URL each deploy, so a cached copy can outlive the HTML it belongs with.
+
+Decided: `scripts/seo/stamp_assets.py` runs in `scripts/build_pages_site.sh` on the published
+copy and appends `?v=<first 10 hex of the file's SHA-256>` to every local `.css` and `.js`
+link. A changed file gets a new URL; an unchanged one keeps its URL and its cache. Source
+pages keep plain links, so nothing is maintained by hand. `tests/test_stamp_assets.py` pins
+it.
+
+### 19.49 The Trust Gateway shows the two PDX-01 cases on their own — 2026-12-14
+
+A redesign draft offered a "live trace" with four preset calls, scored by a regex written
+in the page and an invented `BLOCK_PHI` outcome. Its useful idea, more than one failure to
+step through, already exists as the Trust Gateway on `specification.html`. Rather than add a
+second, hand-scored demo, the Gateway gains two corpus scenarios replayed through the real
+engine: `nhid_ec_pdx01_001` (member ID asked for, disclosure a turn later: `DENY_DATA`,
+`PDX01_PHI_GATE_TRIGGERED`) and `nhid_ec_pdx01_002` (disclosure and request in one turn:
+`DENY_DATA`, `PDX01_DISCLOSURE_NOT_SEQUENCED`). Corpus, engine and controls are unchanged;
+`scripts/build_gateway_fixture.py` regenerates the block and its test checks it.
 
 ### 19.48 Type moves to IBM Plex, and the homepage gets a scene — 2026-12-11
 
@@ -5267,11 +5290,11 @@ failure is loud, unlike the one fixed here, and CI always runs from the root.
 changes below are to the reference implementation's strictness and to the project's published
 figures.*
 
-Merged as PR #373 (7 commits, +2578/−98 across 32 files, squash-merged as `69f2703`,
+Merged as PR #373 (7 commits, +2578/−98 across 32 files, squash-merged as `69f2706`,
 2026-08-29 01:20 UTC) and PR #374 (this archive entry plus the control-doc resync,
 +206/−24 across 2 files, squash-merged as `4fe1ce7`, 01:54 UTC).
 
-**Deployed.** `Deploy GitHub Pages` concluded `success` for both merge commits — `69f2703`
+**Deployed.** `Deploy GitHub Pages` concluded `success` for both merge commits — `69f2706`
 at 01:20 UTC and `4fe1ce7` at 01:54 UTC — so the corrected figures are live on
 nhid-clinical.org. The rendered page was **not** fetched to confirm: outbound to that host
 is blocked by the working environment's proxy (403 on CONNECT), so deployment is confirmed

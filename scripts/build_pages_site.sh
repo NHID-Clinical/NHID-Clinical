@@ -132,6 +132,9 @@ MB="$(awk "BEGIN {printf \"%.2f\", $BYTES/1024/1024}")"
 # Render-path optimizations on the published copy only: one stylesheet per page
 # and non-blocking web fonts. The repository's source pages are unchanged.
 python3 "$ROOT/scripts/seo/optimize_build.py" "$OUT"
+# Version every local stylesheet and script link by content hash, so a browser
+# never pairs new HTML with last deploy's cached CSS (archive §19.50).
+python3 "$ROOT/scripts/seo/stamp_assets.py" "$OUT"
 # Redirects for every retired route, emitted last so nothing overwrites them.
 python3 "$ROOT/scripts/ia/make_redirects.py" "$OUT"
 # The sitemap is generated from what was actually published, after the

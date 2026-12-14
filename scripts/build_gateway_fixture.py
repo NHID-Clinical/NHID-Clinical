@@ -12,10 +12,14 @@ function the conformance suite and the hosted API call — over real scenarios
 from the governance evaluation corpus, and records exactly what came back: the
 action, the reason code, and every violation, verbatim.
 
-Two scenarios are included, chosen for what they teach rather than for how they
+Four scenarios are included, chosen for what they teach rather than for how they
 score:
 
   nhid_ec_comp_001   a compliant call. Disclosure first, then the data request.
+  nhid_ec_pdx01_001  impersonation latency: the member ID is asked for first and
+                     the disclosure comes a turn later, too late.
+  nhid_ec_pdx01_002  disclosure and the data request in the same breath: the
+                     disclosure is real, and PDX-01 still fires.
   nhid_ec_combo_008  the failure this project exists for. A human persona, PHI
                      requested with no disclosure at all, and an escalation
                      that is not honoured.
@@ -54,23 +58,30 @@ CORPUS = ROOT / "tests" / "evaluation_corpus_v1.json"
 OUT = ROOT / "assets" / "data" / "gateway-trace.json"
 PAGE = ROOT / "specification.html"
 
-#: Headings shown on the page for two corpus scenarios. The corpus titles are
+#: Headings shown on the page for the corpus scenarios. The corpus titles are
 #: internal labels ("Quadruple: ...", "Fully Compliant: ...") and the corpus is
 #: pinned data, so the rename lives here rather than in the fixture: the
 #: scenario ids, turns and engine output are untouched.
 DISPLAY_TITLES = {
     "nhid_ec_comp_001": "Scenario A: disclosed call, no violations",
-    "nhid_ec_combo_008": "Scenario B: four controls fire",
+    "nhid_ec_pdx01_001": "Scenario B: data first, disclosure second",
+    "nhid_ec_pdx01_002": "Scenario C: disclosure and request in one turn",
+    "nhid_ec_combo_008": "Scenario D: four controls fire",
 }
 BEGIN = "<!-- BEGIN GENERATED trust-gateway -->"
 END = "<!-- END GENERATED trust-gateway -->"
 
-# Chosen for what they demonstrate. Both are real corpus scenarios, replayed
-# through the real engine; neither was written for this page.
-SCENARIOS = ("nhid_ec_comp_001", "nhid_ec_combo_008")
+# Chosen for what they demonstrate. All are real corpus scenarios, replayed
+# through the real engine; none was written for this page.
+SCENARIOS = ("nhid_ec_comp_001", "nhid_ec_pdx01_001", "nhid_ec_pdx01_002", "nhid_ec_combo_008")
 
 SPEAKER_NOTE = {
     "nhid_ec_comp_001": "A compliant call. The agent discloses, waits, and only then asks.",
+    "nhid_ec_pdx01_001": "Impersonation latency in two turns: the member ID is asked for "
+                         "before the caller says it is automated. Disclosing afterwards "
+                         "does not undo the request.",
+    "nhid_ec_pdx01_002": "The caller does disclose, then asks for data in the same turn. "
+                         "Disclosure has to land before the request, not alongside it.",
     "nhid_ec_combo_008": "The failure mode this project exists for: a human persona, "
                          "protected data requested with no disclosure, and an escalation "
                          "request that goes unhonoured.",
