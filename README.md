@@ -271,7 +271,7 @@ Code contributions: [CONTRIBUTING](.github/CONTRIBUTING.md) · [Discussions](htt
 
 **Brianna Baynard**, Independent AI Governance Researcher · IAPP AIGP · CompTIA SecAI+ · CSA TAISE · ISC² CC · B.S. Cybersecurity, WGU (in progress). Background in healthcare payer operations, identity-verification workflows and regulated-data environments; NHID-Clinical grew out of the impersonation-latency problem seen firsthand on live eligibility, claims and prior-authorization lines. Maintained as an open reference implementation for technical review; criticism is welcome.
 
-[LinkedIn](https://www.linkedin.com/in/brianna-baynard) · [X @baynardmalone](https://x.com/baynardmalone) · [X @NHIDClinical](https://x.com/NHIDClinical) · [NIST public comment](https://www.regulations.gov/comment/NIST-2025-0035-0026)
+[Personal profile](https://thankcheeses.github.io/briannabaynard/) · [LinkedIn](https://www.linkedin.com/in/brianna-baynard) · [X @baynardmalone](https://x.com/baynardmalone) · [X @NHIDClinical](https://x.com/NHIDClinical) · [NIST public comment](https://www.regulations.gov/comment/NIST-2025-0035-0026)
 
 **Correction (November 2026):** the NIST public comment NIST-2025-0035-0026 (January 2026) calls NHID-Clinical "an open-source governance standard". That was wrong. NHID-Clinical is an independent research project and open framework, not a standard. The comment is a public record and cannot be edited.
 
