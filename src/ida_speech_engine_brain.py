@@ -141,6 +141,8 @@ def openai_reply_generator() -> ReplyGenerator:
             model=model,
             instructions=instructions,
             input=messages,
+            max_output_tokens=160,
+            store=False,
         )
         return response.output_text or ""
 
