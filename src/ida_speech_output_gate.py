@@ -104,6 +104,10 @@ class IdaSpeechOutputGate:
             # Critical output boundary: Speech Engine receives only the exact
             # text whose one-use capability has just been consumed.
             await session.send_response(utterance)
+        except asyncio.CancelledError:
+            if on_failed is not None:
+                on_failed(session_id, authorized_turn_id)
+            raise
         except Exception:
             if on_failed is not None:
                 on_failed(session_id, authorized_turn_id)
