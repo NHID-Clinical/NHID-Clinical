@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import os
 
-from elevenlabs import AsyncElevenLabs, SpeechEngineConfig
+from elevenlabs import AsyncElevenLabs, ConversationConfigInput, SpeechEngineConfig
 
 
 async def main() -> None:
@@ -43,6 +43,17 @@ async def main() -> None:
         speech_engine={
             "request_headers": {"x-api-key": shared_secret},
         },
+        conversation=ConversationConfigInput(
+            client_events=[
+                "audio",
+                "interruption",
+                "agent_response",
+                "user_transcript",
+                "conversation_initiation_metadata",
+                "ping",
+                "agent_response_complete",
+            ],
+        ),
     )
     print(engine.engine_id)
 
