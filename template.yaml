@@ -48,12 +48,12 @@ Parameters:
     Type: String
     NoEcho: true
     Default: ""
-    Description: Twilio Account SID, used to send the starter-pack SMS from the inbound demo line.
+    Description: Twilio Account SID, used for starter-pack SMS and controlled Ida outbound call creation.
   TwilioAuthToken:
     Type: String
     NoEcho: true
     Default: ""
-    Description: Twilio Auth Token, paired with the Account SID for SMS sends.
+    Description: Twilio Auth Token, paired with the Account SID for SMS sends and controlled Ida call creation.
   TwilioSmsFrom:
     Type: String
     Default: ""
