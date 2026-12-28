@@ -250,7 +250,7 @@ python -m venv .venv
 # macOS / Linux
 source .venv/bin/activate
 # Windows PowerShell
-# .venv\\Scripts\\Activate.ps1
+# .venv\Scripts\Activate.ps1
 pip install -e ".[api,dev]"
 python scripts/ida_demo_credentials.py --selftest
 python -m pytest tests/test_ida_reference_agent.py -q
