@@ -147,6 +147,6 @@ The bridge's stream tokens are process-local. With `UTTERANCE_RELEASE_TABLE` uns
 
 ## Security boundary and claim discipline
 
-This architecture gates the **text submitted to ElevenLabs TTS** and confines the resulting audio to the controlled Twilio bridge. It does not prove the callee's real-world identity, that an upstream assertion is true, or that an organization has legally authorized an exchange. It is a reference enforcement architecture using synthetic demo data, not a HIPAA compliance claim, production validation, or certification.
+This architecture gates the **text submitted to ElevenLabs TTS** and confines the resulting audio to the controlled Twilio bridge. It does not prove the callee's real-world identity, that an upstream assertion is true, or that an organization has legally authorized an exchange. It is a reference enforcement architecture using synthetic demo data, not a HIPAA compliance claim, production validation, or certification. The OpenAI Responses request sets `store=False`, but that setting is not a BAA, a HIPAA guarantee, or a substitute for vendor/privacy review. Do not send real patient information through this demo.
 
 Until the bridge is deployed and end-to-end tested, the existing direct ElevenLabs Conversational AI setup remains a cooperative-agent demonstration and is **not** protected by this output boundary.
