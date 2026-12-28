@@ -156,3 +156,51 @@ async def test_gate_error_fails_closed():
 
     assert result.spoken is False
     assert session.responses == []
+
+
+@pytest.mark.asyncio
+async def test_audio_permit_is_issued_only_after_exact_release():
+    session = FakeSpeechSession()
+    events = []
+    output = IdaSpeechOutputGate(
+        gate=allowed_gate,
+        release=released,
+    )
+
+    result = await output.speak(
+        session=session,
+        session_id="conv-audio",
+        turn_id="10",
+        utterance="Only this approved sentence.",
+        disclosed=True,
+        on_authorized=lambda sid, tid: events.append(("authorized", sid, tid)),
+        on_failed=lambda sid, tid: events.append(("failed", sid, tid)),
+    )
+
+    assert result.spoken is True
+    assert events == [("authorized", "conv-audio", "10")]
+    assert session.responses == ["Only this approved sentence."]
+
+
+@pytest.mark.asyncio
+async def test_audio_permit_is_not_issued_when_release_is_denied():
+    session = FakeSpeechSession()
+    events = []
+    output = IdaSpeechOutputGate(
+        gate=allowed_gate,
+        release=lambda _: (503, {"error": "unavailable"}),
+    )
+
+    result = await output.speak(
+        session=session,
+        session_id="conv-audio",
+        turn_id="11",
+        utterance="This must not be spoken.",
+        disclosed=True,
+        on_authorized=lambda sid, tid: events.append(("authorized", sid, tid)),
+        on_failed=lambda sid, tid: events.append(("failed", sid, tid)),
+    )
+
+    assert result.spoken is False
+    assert events == []
+    assert session.responses == []
