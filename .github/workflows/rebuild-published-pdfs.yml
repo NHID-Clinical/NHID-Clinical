@@ -29,6 +29,8 @@ jobs:
           pip install -r requirements.txt reportlab svglib
       - name: Regenerate published PDFs
         run: python scripts/generate_pdfs.py
+      - name: Verify published-number and PDF consistency
+        run: python scripts/check_number_drift.py
       - name: Commit regenerated PDFs
         run: |
           git config user.name "github-actions[bot]"
