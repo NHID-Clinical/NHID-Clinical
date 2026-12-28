@@ -10,6 +10,7 @@ from __future__ import annotations
 import inspect
 import logging
 import os
+import time
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
@@ -32,12 +33,31 @@ class IdaSpeechEngineBrain:
         self.generate_reply = generate_reply
         self._turns: dict[str, int] = {}
         self._disclosure_heard: set[str] = set()
+        self._authorized_audio: dict[str, float] = {}
 
     async def on_init(self, conversation_id: str, session: Any) -> None:
         """Mark disclosure complete because Twilio played it before stream setup."""
         conversation_id = str(conversation_id)
         self._turns[conversation_id] = 0
         self._disclosure_heard.add(conversation_id)
+
+    def mark_audio_authorized(self, session_id: str, turn_id: str) -> None:
+        """Permit audio only for a just-released response; bridge clears on completion."""
+        self._authorized_audio[str(session_id)] = time.monotonic() + 30.0
+
+    def clear_authorized_audio(self, session_id: str, turn_id: str | None = None) -> None:
+        self._authorized_audio.pop(str(session_id), None)
+
+    def audio_is_authorized(self, session_id: str | None) -> bool:
+        if not session_id:
+            return False
+        expiry = self._authorized_audio.get(str(session_id))
+        if expiry is None:
+            return False
+        if expiry <= time.monotonic():
+            self._authorized_audio.pop(str(session_id), None)
+            return False
+        return True
 
     async def on_transcript(self, transcript: Iterable[Any], session: Any) -> None:
         """Generate a complete candidate response, then gate it before TTS."""
@@ -79,6 +99,8 @@ class IdaSpeechEngineBrain:
             utterance=candidate,
             heard=heard,
             disclosed=True,
+            on_authorized=self.mark_audio_authorized,
+            on_failed=self.clear_authorized_audio,
         )
         if result.spoken:
             self._turns[conversation_id] = int(turn_id)
@@ -90,6 +112,7 @@ class IdaSpeechEngineBrain:
         conversation_id = str(getattr(session, "conversation_id", "") or "")
         self._turns.pop(conversation_id, None)
         self._disclosure_heard.discard(conversation_id)
+        self.clear_authorized_audio(conversation_id)
 
 
 def openai_reply_generator() -> ReplyGenerator:
