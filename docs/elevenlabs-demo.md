@@ -139,8 +139,9 @@ Configure both webhook tools. Do not skip the second tool.
 | `turn_id` | `turn_index` returned by nhid_gate |
 | `utterance` | exact same sentence submitted to nhid_gate |
 
-The release service stores only a SHA-256 hash of the random token as its
-DynamoDB key. The record binds the call, turn, exact text, and 15-second expiry.
+The release service stores only SHA-256 hashes of the random token and exact
+utterance, plus the call, turn, and 15-second expiry. It does not persist the
+utterance text in the release table.
 A conditional delete returns the sentence once; replay, mutation, expiry, or
 wrong call/turn fails closed. The SAM template provisions the table and grants
 the Lambda function access. Local tests use the in-process reference authority.
