@@ -103,7 +103,7 @@ async def speech_engine_brain(request: web.Request) -> web.WebSocketResponse:
 
     ws = web.WebSocketResponse()
     await ws.prepare(request)
-    session = speech_engine.create_session(ws, debug=False)
+    session = speech_engine.create_session(ws)
 
     async def on_init(conversation_id: str) -> None:
         # This WebSocket is opened by the bridge only after Twilio has completed
