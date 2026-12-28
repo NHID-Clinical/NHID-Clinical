@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import inspect
 import logging
+import os
+from pathlib import Path
 from typing import Any, Callable, Iterable
 
 from src.ida_speech_output_gate import IdaSpeechOutputGate
@@ -124,3 +126,49 @@ class IdaSpeechEngineBrain:
         self._turns.pop(conversation_id, None)
         self._disclosure_pending.discard(conversation_id)
         self._disclosure_heard.discard(conversation_id)
+
+
+
+def openai_reply_generator() -> ReplyGenerator:
+    """Create a lazy OpenAI-backed reply generator using the tool-free Ida prompt."""
+    from openai import AsyncOpenAI
+
+    client = AsyncOpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+    prompt_path = Path(__file__).resolve().parent.parent / "agents" / "ida_speech_engine_prompt.md"
+    instructions = prompt_path.read_text(encoding="utf-8")
+    model = os.environ.get("IDA_LLM_MODEL", "gpt-4.1-mini")
+
+    async def generate(transcript: Iterable[Any]) -> str:
+        messages = []
+        for message in transcript:
+            role = getattr(message, "role", None)
+            content = getattr(message, "content", None)
+            if role not in ("user", "agent") or not isinstance(content, str):
+                continue
+            messages.append({
+                "role": "assistant" if role == "agent" else "user",
+                "content": content,
+            })
+        response = await client.responses.create(
+            model=model,
+            instructions=instructions,
+            input=messages,
+        )
+        return response.output_text or ""
+
+    return generate
+
+
+def from_environment() -> IdaSpeechEngineBrain:
+    """Build Ida's server-side brain from deployment secrets and repo prompts."""
+    from functions.handler import ida_gate, ida_release
+    from src.ida_speech_output_gate import IdaSpeechOutputGate
+    from src.reference_agent import load_definition
+
+    definition = load_definition("ida")
+    output_gate = IdaSpeechOutputGate(gate=ida_gate, release=ida_release)
+    return IdaSpeechEngineBrain(
+        output_gate=output_gate,
+        generate_reply=openai_reply_generator(),
+        first_message=definition.first_message,
+    )
