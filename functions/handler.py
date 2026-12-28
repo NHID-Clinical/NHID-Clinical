@@ -296,10 +296,10 @@ def _gate_delegation(params: dict, session: dict, call_id: str):
     The call binding is to ``call_id``, the gate's own session identifier, and
     the challenge comes from the gate's store, never from the request.
     """
-    resolver = _configured_trust_anchors()
-    if resolver is None:
-        return 503, {"error": "This gate has no trust anchors configured "
-                              f"({_TRUST_ANCHOR_ENV}), so it cannot check a passport."}, None
+    # Validate caller-controlled structure before checking deployment
+    # configuration. A malformed credential is a 400 regardless of whether
+    # this deployment has trust anchors; valid-looking credentials still fail
+    # closed with 503 when the verifier is not configured.
     raw = params.get("passport")
     proof_raw = params.get("presentation_proof")
     try:
@@ -307,6 +307,8 @@ def _gate_delegation(params: dict, session: dict, call_id: str):
             raw = json.loads(raw)
         if isinstance(proof_raw, str):
             proof_raw = json.loads(proof_raw)
+        if not isinstance(raw, dict):
+            raise ValueError("passport must be an object")
         from src.agent_identity import (
             AgentIdentityManager, AgentPassport, Delegation, PresentationProof,
         )
@@ -318,6 +320,11 @@ def _gate_delegation(params: dict, session: dict, call_id: str):
         proof = PresentationProof(**proof_raw) if proof_raw is not None else None
     except Exception as exc:  # noqa: BLE001
         return 400, {"error": f"Invalid passport or presentation_proof: {exc}"}, None
+
+    resolver = _configured_trust_anchors()
+    if resolver is None:
+        return 503, {"error": "This gate has no trust anchors configured "
+                              f"({_TRUST_ANCHOR_ENV}), so it cannot check a passport."}, None
 
     from src.gate_challenges import CHALLENGES
     from src.nhid_policy_engine_v1 import DelegationContext
