@@ -46,6 +46,9 @@ def _configuration_error() -> str | None:
         "PUBLIC_BRIDGE_URL": PUBLIC_BRIDGE_URL,
         "PUBLIC_BRIDGE_WS_URL": PUBLIC_BRIDGE_WS_URL,
         "OPENAI_API_KEY": os.environ.get("OPENAI_API_KEY", "").strip(),
+        "IDA_AGENT_KEY_B64": os.environ.get("IDA_AGENT_KEY_B64", "").strip(),
+        "IDA_PRACTICE_KEY_B64": os.environ.get("IDA_PRACTICE_KEY_B64", "").strip(),
+        "NHID_TRUST_ANCHORS": os.environ.get("NHID_TRUST_ANCHORS", "").strip(),
     }
     missing = [name for name, value in required.items() if not value]
     return ", ".join(missing) if missing else None
