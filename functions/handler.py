@@ -104,6 +104,10 @@ def lambda_handler(event: dict, context) -> dict:
     if "/demo/sms-opt-in" in path:
         return _handle_demo_sms_optin(event)
 
+    # Controlled Ida Speech Engine call (Twilio media bridge; never native ElevenLabs).
+    if "/ida/speech-engine/call" in path:
+        return _handle_ida_speech_engine_call(event)
+
     # Ida outbound call demo (website demo feature, not the framework)
     if "/demo/call" in path:
         return _handle_demo_call(event)
