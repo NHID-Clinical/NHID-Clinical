@@ -62,7 +62,7 @@ export interface SpeakAuthorizedResult {
  * This class is not itself an ElevenLabs/Twilio adapter. Connecting it to a
  * live provider requires a transport adapter and a trusted TTS renderer.
  */
-export class UtteranceGatedMediaPipelineHandler extends MediaPipelineHandler {
+export abstract class UtteranceGatedMediaPipelineHandler extends MediaPipelineHandler {
   private speaking = false;
 
   constructor(
