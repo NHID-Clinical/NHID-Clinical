@@ -134,11 +134,13 @@ async def media_stream(request: web.Request) -> web.WebSocketResponse:
     await twilio_ws.prepare(request)
 
     stream_sid: str | None = None
+    conversation_id: str | None = None
     el_session: ClientSession | None = None
     el_ws = None
     pump_task: asyncio.Task | None = None
 
     async def pump_elevenlabs_to_twilio() -> None:
+        nonlocal conversation_id
         assert el_ws is not None
         async for msg in el_ws:
             if msg.type != WSMsgType.TEXT:
@@ -150,15 +152,28 @@ async def media_stream(request: web.Request) -> web.WebSocketResponse:
                 continue
 
             event_type = event.get("type")
-            if event_type == "audio":
+            if event_type == "conversation_initiation_metadata":
+                metadata = event.get("conversation_initiation_metadata_event") or {}
+                conversation_id = (
+                    metadata.get("conversation_id")
+                    or event.get("conversation_id")
+                )
+            elif event_type == "audio":
                 audio = (event.get("audio_event") or {}).get("audio_base_64")
-                if audio and stream_sid:
+                # Defense in depth: drop all provider audio unless the brain
+                # has just consumed a release for this exact conversation.
+                if audio and stream_sid and brain.audio_is_authorized(conversation_id):
                     await twilio_ws.send_str(json.dumps({
                         "event": "media",
                         "streamSid": stream_sid,
                         "media": {"payload": audio},
                     }))
+            elif event_type == "agent_response_complete":
+                if conversation_id:
+                    brain.clear_authorized_audio(conversation_id)
             elif event_type == "interruption":
+                if conversation_id:
+                    brain.clear_authorized_audio(conversation_id)
                 if stream_sid:
                     await twilio_ws.send_str(json.dumps({
                         "event": "clear",
