@@ -105,7 +105,19 @@ in addition to the SDK's ElevenLabs JWT verification. Disable any
 provider-configured first message; Twilio's pre-stream disclosure is the only
 initial greeting.
 
-Run the bridge:
+Build and run the container (inject secrets through the host's secret manager,
+not a committed env file):
+
+```bash
+docker build -f Dockerfile.ida-voice-bridge -t nhid-ida-voice-bridge .
+docker run --rm -p 3003:3003 --env-file <runtime-secret-file> nhid-ida-voice-bridge
+```
+
+The service exposes `GET /healthz` for the load balancer and binds to
+`0.0.0.0:$PORT` (default 3003). Terminate TLS at the public load balancer and
+forward WebSocket upgrades to this container.
+
+For local debugging, the same service can be started directly:
 
 ```bash
 python scripts/ida_twilio_speech_bridge.py
