@@ -7,6 +7,7 @@ text to Speech Engine TTS. The model has no direct audio-output path.
 """
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from typing import Any, Callable
 
