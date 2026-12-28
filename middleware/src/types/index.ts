@@ -80,6 +80,8 @@ export interface MediaPacket {
   timestamp: number;
   payload: Buffer;
   direction: 'inbound' | 'outbound';
+  /** Present on outbound audio frames released for one approved utterance. */
+  turn_id?: string;
 }
 
 export interface DisclosureChunk {
