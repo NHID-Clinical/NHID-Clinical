@@ -11,15 +11,15 @@
   <meta property="og:url" content="https://nhid-clinical.org/build-a-healthcare-voice-agent.html"/>
   <meta property="og:title" content="Build a Healthcare Voice Agent | NHID-Clinical"/>
   <meta property="og:description" content="Build a healthcare voice agent with NHID-Clinical. Follow the Ida reference caller-agent from voice setup through delegated authority, the pre-utterance gate, and post-call evidence."/>
-  <meta property="og:image" content="https://nhid-clinical.org/assets/og/developers.png"/>
+  <meta property="og:image" content="https://nhid-clinical.org/assets/og/home.png"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
-  <meta property="og:image:alt" content="NHID-Clinical Developers: Schema, policy engine, conformance suite and trace tools for v1.3."/>
+  <meta property="og:image:alt" content="NHID-Clinical: Build a healthcare voice agent with the Ida reference implementation."/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="Build a Healthcare Voice Agent | NHID-Clinical"/>
   <meta name="twitter:description" content="Build a healthcare voice agent with NHID-Clinical. Follow the Ida reference caller-agent from voice setup through delegated authority, the pre-utterance gate, and post-call evidence."/>
-  <meta name="twitter:image" content="https://nhid-clinical.org/assets/og/developers.png"/>
-  <meta name="twitter:image:alt" content="NHID-Clinical Developers: Schema, policy engine, conformance suite and trace tools for v1.3."/>
+  <meta name="twitter:image" content="https://nhid-clinical.org/assets/og/home.png"/>
+  <meta name="twitter:image:alt" content="NHID-Clinical: Build a healthcare voice agent with the Ida reference implementation."/>
   <link rel="icon" href="/favicon.ico" sizes="32x32"/>
   <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml"/>
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/apple-touch-icon.png"/>
@@ -76,7 +76,7 @@
       "description": "Build a healthcare voice agent with NHID-Clinical. Follow the Ida reference caller-agent from voice setup through delegated authority, the pre-utterance gate, and post-call evidence.",
       "url": "https://nhid-clinical.org/build-a-healthcare-voice-agent.html",
       "mainEntityOfPage": "https://nhid-clinical.org/build-a-healthcare-voice-agent.html",
-      "image": "https://nhid-clinical.org/assets/og/developers.png",
+      "image": "https://nhid-clinical.org/assets/og/home.png",
       "inLanguage": "en",
       "author": {
         "@id": "https://nhid-clinical.org/about.html#brianna-baynard"
@@ -250,7 +250,7 @@
         <aside class="tldr" aria-labelledby="tldr-label">
           <span class="tldr-label" id="tldr-label">In short</span>
           <p>Ida is an outbound AI caller-agent. The payer representative receives the call; the patient is not on it. The agent discloses first, asks without volunteering patient identifiers, checks the exact proposed disclosure against the NHID gate, and is evaluated again from the signed post-call transcript.</p>
-          <p>This is a buildable research reference using fictional data. It is not a production healthcare service or a compliance certification.</p>
+          <p><strong>Synthetic data only.</strong> This is a buildable research reference, not a production healthcare service or a compliance certification.</p>
         </aside>
 
         <div class="note" role="note" data-label="Important">
@@ -301,7 +301,7 @@ python -m pytest tests/test_ida_reference_agent.py -q</code></pre>
               <li>Add End call and Transfer to number tools. Use a test destination you control.</li>
               <li>Import a Twilio number and assign it to Ida when you are ready to test a real call.</li>
             </ol>
-            <p>The sync script updates an existing provider agent; it does not create one. Preview first with <code>python scripts/sync_agent_config.py --agent ida --dry-run</code>. The full provider procedure is in <a href="/docs/elevenlabs-demo.html">the ElevenLabs demo guide</a> and the repository's <a href="https://github.com/NHID-Clinical/NHID-Clinical/blob/main/docs/elevenlabs-demo.md">setup notes</a>.</p>
+            <p>The sync script updates an existing provider agent; it does not create one. Preview first with <code>python scripts/sync_agent_config.py --agent ida --dry-run</code>. The full provider procedure is in <a href="https://github.com/NHID-Clinical/NHID-Clinical/blob/main/docs/elevenlabs-demo.md">the ElevenLabs demo guide</a> and the repository's <a href="https://github.com/NHID-Clinical/NHID-Clinical/blob/main/docs/elevenlabs-demo.md">setup notes</a>.</p>
           </div>
         </section>
 
