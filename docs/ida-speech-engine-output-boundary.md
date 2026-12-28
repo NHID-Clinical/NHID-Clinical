@@ -99,8 +99,9 @@ python scripts/configure_ida_speech_engine.py
 
 The script creates the Speech Engine, sets its brain WebSocket URL, configures
 `x-api-key: <SPEECH_ENGINE_SHARED_SECRET>` as a request header, and sets ASR
-input and TTS output to `ulaw_8000`. It prints the new engine ID; set that as
-`SPEECH_ENGINE_ID` in the bridge service. The bridge checks the shared secret
+input and TTS output to `ulaw_8000`. Optionally set `IDA_TTS_VOICE_ID` and
+`IDA_TTS_MODEL_ID` to select Ida's ElevenLabs voice and model. It prints the new
+engine ID; set that as `SPEECH_ENGINE_ID` in the bridge service. The bridge checks the shared secret
 in addition to the SDK's ElevenLabs JWT verification. Disable any
 provider-configured first message; Twilio's pre-stream disclosure is the only
 initial greeting.
