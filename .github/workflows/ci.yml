@@ -233,4 +233,4 @@ jobs:
       - name: Compile Speech Engine bridge modules
         run: python -m py_compile src/ida_speech_output_gate.py src/ida_speech_engine_brain.py scripts/ida_twilio_speech_bridge.py scripts/configure_ida_speech_engine.py
       - name: Smoke-test optional voice SDK imports
-        run: python -c "from elevenlabs import AsyncElevenLabs, SpeechEngineConfig; from aiohttp import web; from twilio.request_validator import RequestValidator"
+        run: python -c "from elevenlabs import AsyncElevenLabs, ConversationConfigInput, SpeechEngineConfig; from aiohttp import web; from twilio.request_validator import RequestValidator"
