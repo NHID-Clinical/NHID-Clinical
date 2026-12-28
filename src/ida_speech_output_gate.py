@@ -52,6 +52,8 @@ class IdaSpeechOutputGate:
         utterance: str,
         heard: str = "",
         disclosed: bool,
+        on_authorized: Callable[[str, str], None] | None = None,
+        on_failed: Callable[[str, str], None] | None = None,
     ) -> SpeechReleaseResult:
         session_id = str(session_id or "").strip()
         turn_id = str(turn_id or "").strip()
@@ -94,7 +96,16 @@ class IdaSpeechOutputGate:
         ):
             return SpeechReleaseResult(False, session_id, authorized_turn_id, "NHID_RELEASE_DENIED")
 
-        # Critical output boundary: Speech Engine receives only the exact text
-        # whose one-use capability has just been consumed.
-        await session.send_response(utterance)
+        # Mark this conversation's audio as authorized before requesting TTS,
+        # so the media bridge can reject any unsolicited provider audio.
+        if on_authorized is not None:
+            on_authorized(session_id, authorized_turn_id)
+        try:
+            # Critical output boundary: Speech Engine receives only the exact
+            # text whose one-use capability has just been consumed.
+            await session.send_response(utterance)
+        except Exception:
+            if on_failed is not None:
+                on_failed(session_id, authorized_turn_id)
+            raise
         return SpeechReleaseResult(True, session_id, authorized_turn_id, "NHID_RELEASED")
