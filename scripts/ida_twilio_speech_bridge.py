@@ -95,7 +95,7 @@ async def speech_engine_brain(request: web.Request) -> web.WebSocketResponse:
     """ElevenLabs connects here with its signed Speech Engine authorization."""
     if speech_engine is None or brain is None:
         raise web.HTTPServiceUnavailable(text="Speech Engine is not configured")
-    if not speech_engine.verify_request(dict(request.headers)):
+    if not speech_engine.verify_request({key.lower(): value for key, value in request.headers.items()}):
         raise web.HTTPForbidden(text="invalid ElevenLabs Speech Engine signature")
 
     ws = web.WebSocketResponse()
