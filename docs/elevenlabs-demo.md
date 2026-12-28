@@ -33,12 +33,16 @@ and the patient is not on the call.
    collection) are stored beside the engine's result and labelled "vendor
    self-evaluation (ElevenLabs), not NHID evidence". The engine never reads them.
 
-The prompt and two-tool sequence are still cooperative-agent controls, not a hard audio boundary. A model can ignore a tool instruction and speak anyway.
+The native ElevenLabs Conversational AI setup documented below is a **legacy cooperative-agent demo**, not a hard audio boundary. A model tool call cannot guarantee that no audio has already started.
 
-The middleware now includes `UtteranceGatedMediaPipelineHandler`, a provider-neutral output enforcement component. It rejects raw outbound audio, redeems the one-use `/v1/ida/release` grant, verifies the exact returned call/turn/text, and only then passes that exact text to an injected server-side TTS renderer. Audio frames from that renderer are the only frames the component transmits. See `middleware/src/media/UtteranceGatedMediaPipeline.ts`.
+The repository now contains a separate controlled path: **ElevenLabs Speech Engine + a custom server-side brain + Twilio bidirectional Media Streams**. The new brain generates candidate text, passes it through `IdaSpeechOutputGate`, redeems the exact one-use release, and only then sends text to ElevenLabs for TTS. Twilio plays the fixed AI disclosure before opening the stream, and all subsequent audio travels through the controlled bridge.
 
-**Important: this component is not yet connected to the current ElevenLabs Conversational AI direct-to-Twilio media path.** The current setup below still allows ElevenLabs to generate and stream its own audio outside this middleware. Therefore it is not yet a hard audio boundary for the live Ida demo. To activate the boundary, the phone call's media path must terminate at a controlled Twilio/SIP/WebRTC adapter, all outbound audio must pass through `UtteranceGatedMediaPipelineHandler`, and the injected renderer must synthesize only the redeemed text. There must be no parallel provider-to-phone audio route. The adapter must be integration-tested against the actual provider before NHID claims technical prevention. Step 3 remains post-call audit, not prevention. The next implementation path is ElevenLabs Speech Engine with a custom LLM brain: the server generates the candidate text, runs `IdaSpeechOutputGate`, redeems the one-use release, and only then returns text to ElevenLabs for TTS. The brain callback and disclosure-playback contract are in `src/ida_speech_engine_brain.py`; the architecture and remaining deployment steps are in [`ida-speech-engine-output-boundary.md`](ida-speech-engine-output-boundary.md).
+- Bridge: `scripts/ida_twilio_speech_bridge.py`
+- Brain and text gate: `src/ida_speech_engine_brain.py` and `src/ida_speech_output_gate.py`
+- New outbound route: `POST /v1/ida/speech-engine/call`
+- Full setup and deployment requirements: [Ida Speech Engine output boundary](ida-speech-engine-output-boundary.md)
 
+**Do not use the native ElevenLabs phone-number-to-agent routing for a call that is supposed to have the hard output boundary.** The old `POST /v1/demo/call` route remains available for the legacy demo and does not have this protection. Do not switch the public website to the new route until the Speech Engine resource, bridge service, Twilio number, and end-to-end denial tests are configured and verified.
 ## Setup
 
 Three parts, in this order, because the first produces the values the deploy needs.
