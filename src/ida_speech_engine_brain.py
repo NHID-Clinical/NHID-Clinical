@@ -1,9 +1,9 @@
 """ElevenLabs Speech Engine brain callbacks for Ida.
 
-The Speech Engine server owns LLM text. It sends text to ElevenLabs only after
-IdaSpeechOutputGate has checked and consumed the exact one-use NHID release.
-Disclosure is considered established only after the Twilio media bridge reports
-that the disclosure audio was actually played (mark acknowledgement).
+Twilio plays the fixed, non-PHI AI disclosure with TwiML <Say> before opening
+the bidirectional media stream. The Speech Engine session is therefore created
+only after that disclosure step has completed. Every subsequent model response
+is gated and released before ElevenLabs TTS.
 """
 from __future__ import annotations
 
@@ -16,7 +16,6 @@ from typing import Any, Callable, Iterable
 from src.ida_speech_output_gate import IdaSpeechOutputGate
 
 logger = logging.getLogger(__name__)
-
 ReplyGenerator = Callable[[Iterable[Any]], Any]
 
 
@@ -28,48 +27,17 @@ class IdaSpeechEngineBrain:
         *,
         output_gate: IdaSpeechOutputGate,
         generate_reply: ReplyGenerator,
-        first_message: str,
     ) -> None:
-        if not first_message:
-            raise ValueError("Ida first_message is required")
         self.output_gate = output_gate
         self.generate_reply = generate_reply
-        self.first_message = first_message
         self._turns: dict[str, int] = {}
-        self._disclosure_pending: set[str] = set()
         self._disclosure_heard: set[str] = set()
 
     async def on_init(self, conversation_id: str, session: Any) -> None:
-        """Send the fixed disclosure through the same gate as every other line."""
+        """Mark disclosure complete because Twilio played it before stream setup."""
         conversation_id = str(conversation_id)
-        turn_index = self._turns.get(conversation_id, -1) + 1
-        self._turns[conversation_id] = turn_index
-        result = await self.output_gate.speak(
-            session=session,
-            session_id=conversation_id,
-            turn_id=str(turn_index),
-            utterance=self.first_message,
-            heard="",
-            disclosed=False,
-        )
-        if result.spoken:
-            self._disclosure_pending.add(conversation_id)
-        else:
-            logger.warning("Ida disclosure blocked for conversation %s: %s",
-                           conversation_id, result.reason)
-
-    def mark_disclosure_heard(self, conversation_id: str) -> None:
-        """Called only after Twilio confirms the disclosure audio was played."""
-        conversation_id = str(conversation_id)
-        if conversation_id in self._disclosure_pending:
-            self._disclosure_pending.discard(conversation_id)
-            self._disclosure_heard.add(conversation_id)
-
-    def mark_disclosure_interrupted(self, conversation_id: str) -> None:
-        """Clear disclosure credit after a barge-in or interrupted audio stream."""
-        conversation_id = str(conversation_id)
-        self._disclosure_pending.discard(conversation_id)
-        self._disclosure_heard.discard(conversation_id)
+        self._turns[conversation_id] = 0
+        self._disclosure_heard.add(conversation_id)
 
     async def on_transcript(self, transcript: Iterable[Any], session: Any) -> None:
         """Generate a complete candidate response, then gate it before TTS."""
@@ -77,12 +45,9 @@ class IdaSpeechEngineBrain:
         if not conversation_id:
             logger.error("Speech Engine session has no conversation_id; fail closed")
             return
-
-        # Do not answer any request until the disclosure's playback is confirmed.
-        # A transcript arriving while disclosure is pending may be a barge-in.
+        # The brain WS is opened only after Twilio's pre-stream disclosure.
+        # Never infer disclosure from the model transcript or a prompt.
         if conversation_id not in self._disclosure_heard:
-            if conversation_id not in self._disclosure_pending:
-                await self.on_init(conversation_id, session)
             return
 
         messages = list(transcript or [])
@@ -106,7 +71,7 @@ class IdaSpeechEngineBrain:
                            conversation_id)
             return
 
-        turn_id = str(self._turns.get(conversation_id, -1) + 1)
+        turn_id = str(self._turns.get(conversation_id, 0) + 1)
         result = await self.output_gate.speak(
             session=session,
             session_id=conversation_id,
@@ -124,13 +89,11 @@ class IdaSpeechEngineBrain:
     def on_close(self, session: Any) -> None:
         conversation_id = str(getattr(session, "conversation_id", "") or "")
         self._turns.pop(conversation_id, None)
-        self._disclosure_pending.discard(conversation_id)
         self._disclosure_heard.discard(conversation_id)
 
 
-
 def openai_reply_generator() -> ReplyGenerator:
-    """Create a lazy OpenAI-backed reply generator using the tool-free Ida prompt."""
+    """Create an OpenAI-backed reply generator using the tool-free Ida prompt."""
     from openai import AsyncOpenAI
 
     client = AsyncOpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
@@ -160,15 +123,11 @@ def openai_reply_generator() -> ReplyGenerator:
 
 
 def from_environment() -> IdaSpeechEngineBrain:
-    """Build Ida's server-side brain from deployment secrets and repo prompts."""
+    """Build Ida's server-side brain from deployment secrets."""
     from functions.handler import ida_gate, ida_release
-    from src.ida_speech_output_gate import IdaSpeechOutputGate
-    from src.reference_agent import load_definition
 
-    definition = load_definition("ida")
     output_gate = IdaSpeechOutputGate(gate=ida_gate, release=ida_release)
     return IdaSpeechEngineBrain(
         output_gate=output_gate,
         generate_reply=openai_reply_generator(),
-        first_message=definition.first_message,
     )
