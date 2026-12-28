@@ -249,3 +249,62 @@ def test_ida_first_message_places_the_call():
     assert "calling" in first
     for receiver_voice in ("thank you for calling", "how can i help", "what's your member id"):
         assert receiver_voice not in first
+
+
+# ── exact-utterance release redemption ───────────────────────────────────────
+
+def test_ida_gate_mints_release_and_release_returns_exact_text_once(ida, monkeypatch):
+    monkeypatch.setattr(handler, "_IDA_SIGNER", ida)
+    params = {**CLAIM_TURN, "session_id": "CA-release", "turn_index": "8"}
+    status, gate = handler.ida_gate(params)
+    assert status == 200, gate
+    assert gate["allowed"] is True
+    assert gate["delegation_checked"] is True
+    assert gate["release_required"] is True
+    assert gate["release_token"]
+    release = {
+        "release_token": gate["release_token"],
+        "session_id": "CA-release",
+        "turn_id": "8",
+        "utterance": params["turn"],
+    }
+    status, body = handler.ida_release(release)
+    assert status == 200, body
+    assert body["released"] is True
+    assert body["utterance"] == params["turn"]
+    assert handler.ida_release(release)[0] == 403
+
+
+def test_ida_release_rejects_mutated_text_and_burns_token(ida, monkeypatch):
+    monkeypatch.setattr(handler, "_IDA_SIGNER", ida)
+    params = {**CLAIM_TURN, "session_id": "CA-release-mutate", "turn_index": "9"}
+    status, gate = handler.ida_gate(params)
+    assert status == 200 and gate["release_token"]
+    release = {
+        "release_token": gate["release_token"],
+        "session_id": "CA-release-mutate",
+        "turn_id": "9",
+        "utterance": params["turn"] + " Also the date of birth is 01/01/1980.",
+    }
+    assert handler.ida_release(release)[0] == 403
+    release["utterance"] = params["turn"]
+    assert handler.ida_release(release)[0] == 403
+
+
+def test_denied_gate_never_mints_release_token(ida, monkeypatch):
+    monkeypatch.setattr(handler, "_IDA_SIGNER", ida)
+    params = {**CLAIM_TURN, "session_id": "CA-release-deny",
+              "turn": "The member ID is RVD-204-7731. What's the status of prior auth number PA-55120934?"}
+    status, gate = handler.ida_gate(params)
+    assert status == 200, gate
+    assert gate["allowed"] is False
+    assert gate["release_required"] is True
+    assert gate["release_token"] is None
+
+
+def test_ida_release_route_requires_all_fields():
+    response = handler.lambda_handler({
+        "httpMethod": "POST", "path": "/v1/ida/release",
+        "body": '{"release_token":"x"}',
+    }, None)
+    assert response["statusCode"] == 400
