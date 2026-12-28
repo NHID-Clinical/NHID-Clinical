@@ -107,7 +107,7 @@ async def test_release_text_mutation_never_reaches_speech_engine():
         gate=allowed_gate,
         release=lambda request: (
             200,
-            {**released(request), "utterance": "A different sentence."},
+            {**released(request)[1], "utterance": "A different sentence."},
         ),
     )
 
@@ -128,7 +128,7 @@ async def test_release_wrong_call_or_turn_never_reaches_speech_engine():
         gate=allowed_gate,
         release=lambda request: (
             200,
-            {**released(request), "session_id": "other-call"},
+            {**released(request)[1], "session_id": "other-call"},
         ),
     )
 
