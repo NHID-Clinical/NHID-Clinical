@@ -28,13 +28,18 @@ async def main() -> None:
         name="NHID Clinical Ida",
         speech_engine=SpeechEngineConfig(ws_url=ws_url),
     )
+    tts = {
+        "model_id": os.environ.get("IDA_TTS_MODEL_ID", "eleven_flash_v2"),
+        "agent_output_audio_format": "ulaw_8000",
+    }
+    voice_id = os.environ.get("IDA_TTS_VOICE_ID", "").strip()
+    if voice_id:
+        tts["voice_id"] = voice_id
+
     await client.speech_engine.update(
         speech_engine_id=engine.engine_id,
         asr={"user_input_audio_format": "ulaw_8000"},
-        tts={
-            "model_id": "eleven_flash_v2",
-            "agent_output_audio_format": "ulaw_8000",
-        },
+        tts=tts,
         speech_engine={
             "request_headers": {"x-api-key": shared_secret},
         },
