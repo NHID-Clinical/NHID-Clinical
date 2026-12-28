@@ -59,6 +59,32 @@ No agent-controlled or provider-direct audio path may bypass the bridge. The bra
 
 The disclosure callback contract is deliberate: the media bridge calls `mark_disclosure_heard(conversation_id)` only after Twilio confirms playback with a mark acknowledgement. On barge-in or interrupted playback it calls `mark_disclosure_interrupted(conversation_id)`. A transcript arriving before the acknowledgement cannot make the system assume the disclosure was heard.
 
+## Speech Engine brain callback wiring
+
+The repo's brain is constructed from environment-backed services:
+
+```python
+from src.ida_speech_engine_brain import from_environment
+
+brain = from_environment()
+
+# Bind these callbacks to the ElevenLabs Speech Engine server:
+# on_init(conversation_id, session) -> schedule brain.on_init(conversation_id, session)
+# on_transcript(transcript, session) -> await brain.on_transcript(transcript, session)
+# on_close(session) -> brain.on_close(session)
+```
+
+The default candidate-text generator uses the OpenAI Responses API with
+`OPENAI_API_KEY` and `IDA_LLM_MODEL` (default `gpt-4.1-mini`). It reads
+`agents/ida_speech_engine_prompt.md`, which intentionally contains no model-callable
+gate/release tools: authorization is performed by the server-side controller, not
+delegated to the model. The ElevenLabs Speech Engine's first-message override must
+be disabled; the server sends the fixed disclosure through the same gate instead.
+
+The disclosure acknowledgement callback must be wired to the Twilio bridge.
+If the bridge and brain are separate processes, use an authenticated internal
+callback or shared state; do not assume their in-memory state is shared.
+
 ## Still required before claiming live enforcement
 
 1. Implement and deploy the Twilio WebSocket bridge and ElevenLabs Speech Engine brain server. The bridge must validate Twilio's `X-Twilio-Signature`, authenticate the ElevenLabs brain WebSocket, and handle media, interruption, mark, and stop events.
