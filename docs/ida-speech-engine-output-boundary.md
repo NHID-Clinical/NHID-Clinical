@@ -1,22 +1,27 @@
 # Ida's pre-TTS output boundary
 
-**Status: reference implementation in progress. Not deployed or connected to the live Ida number.**
+**Status: implementation added; not deployed or connected to the live Ida number.**
 
 ## Why the native agent path is insufficient
 
-With the native ElevenLabs Conversational AI setup, ElevenLabs hosts the model and its audio output. A tool call made by the model is not a reliable pre-speech barrier: audio can already be streaming before the tool call is delivered. A prompt that says "call the gate first" is not a media control.
+With native ElevenLabs Conversational AI, ElevenLabs hosts the model and its audio output. A model tool call is not a reliable pre-speech barrier: audio can already be streaming before a tool call is delivered. A prompt that says "call the gate first" is not a media control.
 
-The supported migration path is ElevenLabs **Speech Engine with a custom LLM brain**. ElevenLabs sends finalized speech transcripts to the application; the application generates the candidate text; ElevenLabs synthesizes speech from text returned by the application. That puts the application in control of the text before TTS. See the [ElevenLabs Speech Engine quickstart](https://elevenlabs.io/docs/eleven-api/guides/cookbooks/speech-engine) and [custom LLM integration for Twilio](https://elevenlabs.io/docs/eleven-agents/phone-numbers/twilio-integration/custom-llm-integration).
+The new path uses ElevenLabs **Speech Engine with a custom LLM brain**. ElevenLabs sends finalized speech transcripts to our server; our server generates candidate text; ElevenLabs synthesizes speech only from text returned by our server. That puts NHID authorization before TTS. See the [ElevenLabs Speech Engine quickstart](https://elevenlabs.io/docs/eleven-api/guides/cookbooks/speech-engine) and [custom LLM integration for Twilio](https://elevenlabs.io/docs/eleven-agents/phone-numbers/twilio-integration/custom-llm-integration).
 
-Twilio's bidirectional Media Streams use `<Connect><Stream>`: the application receives caller audio and sends agent audio back over its WebSocket. This makes the bridge the only route between ElevenLabs and the phone leg. See [Twilio Media Streams](https://www.twilio.com/docs/voice/media-streams) and [WebSocket messages](https://www.twilio.com/docs/voice/media-streams/websocket-messages).
+Twilio's bidirectional Media Streams use `<Connect><Stream>`: our application receives caller audio and sends agent audio back over its WebSocket. This makes the bridge the only route between ElevenLabs and the phone leg. See [Twilio Media Streams](https://www.twilio.com/docs/voice/media-streams) and [WebSocket messages](https://www.twilio.com/docs/voice/media-streams/websocket-messages).
 
 ## Required call path
 
+The fixed AI disclosure is deliberately played by Twilio before the media stream is opened. The Speech Engine brain is initialized only after that TwiML step completes. The disclosure contains no patient information and does not need an NHID release token.
+
 ```text
-Payer representative
+Outbound Twilio call
         |
         v
-Twilio Programmable Voice
+POST /incoming-call (signature validated)
+        |
+        v
+Twilio <Say> fixed AI disclosure
         |
         v
 Twilio <Connect><Stream>
@@ -29,14 +34,14 @@ NHID-controlled media bridge <----> ElevenLabs Speech Engine audio WebSocket
 ElevenLabs Speech Engine brain WebSocket ----+
         |
         v
-LLM generates candidate text
+LLM generates complete candidate text
         |
         v
 IdaSpeechOutputGate
         |
-        +-- POST /v1/ida/gate (delegation + policy)
+        +-- ida_gate: delegation + policy decision
         |
-        +-- POST /v1/ida/release (consume exact one-use grant)
+        +-- ida_release: consume exact one-use grant
         |
         v
 session.send_response(approved_exact_text)
@@ -48,54 +53,71 @@ ElevenLabs TTS creates audio
 Media bridge forwards audio to Twilio
 ```
 
-No agent-controlled or provider-direct audio path may bypass the bridge. The brain sends no text to ElevenLabs TTS unless the exact text has passed both the gate and release redemption.
+No native ElevenLabs agent, provider first-message override, or other agent-controlled audio path may be enabled on this number. The media bridge forwards only audio produced by the Speech Engine conversation whose text response came from the gated brain.
 
 ## Code added
 
-- `src/ida_speech_output_gate.py`: the text-to-TTS boundary. It requires an affirmative gate decision, a confirmed delegation check, a release token, and a successful one-use redemption bound to the exact session, turn, and utterance before calling `session.send_response`.
-- `src/ida_speech_engine_brain.py`: Speech Engine callbacks. It sends the fixed first disclosure through the same gate, waits for the media bridge to confirm playback, and refuses to answer while disclosure is pending or interrupted.
+- `src/ida_speech_output_gate.py`: text-to-TTS boundary. It requires an affirmative gate decision, confirmed delegation, a release token, and successful one-use redemption bound to the exact session, turn, and utterance before calling `session.send_response`.
+- `src/ida_speech_engine_brain.py`: server-side Speech Engine callbacks and OpenAI candidate-text generator. The tool-free prompt is `agents/ida_speech_engine_prompt.md`. The brain refuses to speak if the session was not initialized after the Twilio disclosure step.
+- `scripts/ida_twilio_speech_bridge.py`: aiohttp service hosting the Twilio incoming-call webhook, bidirectional media WebSocket, and authenticated ElevenLabs brain WebSocket. It validates Twilio's webhook signature, uses a short-lived one-use stream token, verifies ElevenLabs' Speech Engine JWT and a separate shared secret, and relays μ-law audio.
 - `middleware/src/media/UtteranceGatedMediaPipeline.ts`: provider-neutral final media enforcement component. Raw outbound audio is rejected; provider adapters must implement the transport and route all audio through the authorized-text renderer.
-- `middleware/tests/test_ida_speech_output_gate.py` and `middleware/tests/test_ida_speech_engine_brain.py`: tests for denial, exact-text mismatch, wrong call/turn, and disclosure playback acknowledgement.
+- `/v1/ida/speech-engine/call`: new rate-limited, Turnstile-protected Lambda route that asks Twilio to call the controlled bridge. It does not fall back to the legacy native ElevenLabs path.
+- `requirements-voice.txt`: optional SDK and bridge dependencies; the core NHID API does not require them.
+- `middleware/tests/test_ida_speech_output_gate.py` and `middleware/tests/test_ida_speech_engine_brain.py`: focused tests for denial, exact-text mismatch, wrong call/turn, and the pre-stream disclosure invariant.
 
-The disclosure callback contract is deliberate: the media bridge calls `mark_disclosure_heard(conversation_id)` only after Twilio confirms playback with a mark acknowledgement. On barge-in or interrupted playback it calls `mark_disclosure_interrupted(conversation_id)`. A transcript arriving before the acknowledgement cannot make the system assume the disclosure was heard.
+## Configuration and deployment
 
-## Speech Engine brain callback wiring
+The bridge is a long-lived WebSocket service. Do not deploy it as a Lambda function. It needs a public HTTPS/WSS endpoint and one process for the current in-memory one-use stream-token store.
 
-The repo's brain is constructed from environment-backed services:
+Install the optional dependencies:
 
-```python
-from src.ida_speech_engine_brain import from_environment
-
-brain = from_environment()
-
-# Bind these callbacks to the ElevenLabs Speech Engine server:
-# on_init(conversation_id, session) -> schedule brain.on_init(conversation_id, session)
-# on_transcript(transcript, session) -> await brain.on_transcript(transcript, session)
-# on_close(session) -> brain.on_close(session)
+```bash
+pip install -r requirements-voice.txt
 ```
 
-The default candidate-text generator uses the OpenAI Responses API with
-`OPENAI_API_KEY` and `IDA_LLM_MODEL` (default `gpt-4.1-mini`). It reads
-`agents/ida_speech_engine_prompt.md`, which intentionally contains no model-callable
-gate/release tools: authorization is performed by the server-side controller, not
-delegated to the model. The ElevenLabs Speech Engine's first-message override must
-be disabled; the server sends the fixed disclosure through the same gate instead.
+Set these secrets/configuration values in the bridge service's secret store:
 
-The disclosure acknowledgement callback must be wired to the Twilio bridge.
-If the bridge and brain are separate processes, use an authenticated internal
-callback or shared state; do not assume their in-memory state is shared.
+- `ELEVENLABS_API_KEY`
+- `SPEECH_ENGINE_ID`
+- `SPEECH_ENGINE_SHARED_SECRET`
+- `OPENAI_API_KEY`
+- `TWILIO_AUTH_TOKEN`
+- `PUBLIC_BRIDGE_URL` (for example, `https://voice.example.org`)
+- `PUBLIC_BRIDGE_WS_URL` (for example, `wss://voice.example.org/media-stream`)
+
+Set `IDA_LLM_MODEL` optionally; default is `gpt-4.1-mini`.
+
+Create an ElevenLabs Speech Engine resource with its brain WebSocket URL set to `wss://voice.example.org/ws`. Configure the resource's request headers with `x-api-key: <SPEECH_ENGINE_SHARED_SECRET>`; the bridge checks this in addition to the SDK's ElevenLabs JWT verification. Configure ASR input and TTS output as `ulaw_8000` so the Twilio bridge does not need to transcode. Disable any provider-configured first message; Twilio's pre-stream disclosure is the only initial greeting.
+
+Run the bridge:
+
+```bash
+python scripts/ida_twilio_speech_bridge.py
+```
+
+For the Lambda call-start route, deploy with:
+
+- `TwilioAccountSid`
+- `TwilioAuthToken`
+- `IdaTwilioFromNumber` (voice-capable E.164 Twilio number)
+- `IdaBridgePublicUrl` (same public HTTPS base URL as `PUBLIC_BRIDGE_URL`)
+- `CloudflareTurnstileSecret`
+
+Then call `POST /v1/ida/speech-engine/call` with the phone number and Turnstile token. The existing `POST /v1/demo/call` remains the legacy native ElevenLabs path and is **not** protected by this output boundary.
+
+The bridge's stream tokens are process-local. Do not scale this service horizontally until the token store is moved to a shared atomic store or requests are pinned to the issuing process.
 
 ## Still required before claiming live enforcement
 
-1. Implement and deploy the Twilio WebSocket bridge and ElevenLabs Speech Engine brain server. The bridge must validate Twilio's `X-Twilio-Signature`, authenticate the ElevenLabs brain WebSocket, and handle media, interruption, mark, and stop events.
-2. Create/configure an ElevenLabs Speech Engine resource for Ida, with 8 kHz μ-law input/output for the Twilio Media Streams path.
-3. Change the Twilio number's voice webhook to the controlled `/incoming-call` endpoint. Remove the native direct-to-agent routing so there is no parallel audio path.
-4. Configure the LLM provider and secrets in the server's secret store. No credentials belong in Git or chat.
-5. Run end-to-end tests with synthetic data: allowed utterance, denied utterance, release timeout, mutated text, replay, wrong call, interrupted disclosure, barge-in, and provider disconnect.
-6. Verify that Twilio receives no agent audio on every denied/error case. Only then may the project claim the live phone output is technically gated.
+1. Install/configure the ElevenLabs Speech Engine resource and deploy the bridge on a TLS/WSS host.
+2. Configure a voice-capable Twilio number and deploy the Lambda parameters for the new call-start route.
+3. Route a test call through `/v1/ida/speech-engine/call`; verify the Twilio webhook, Speech Engine brain, and media bridge all connect.
+4. Run synthetic end-to-end cases: allowed utterance, denied utterance, release timeout, mutated text, replay, wrong call, barge-in, and provider disconnect.
+5. Verify Twilio receives no agent audio on every denied/error case. Only then may NHID claim the live phone output is technically gated.
+6. Switch the website demo from `/v1/demo/call` to `/v1/ida/speech-engine/call` only after those tests pass.
 
 ## Security boundary and claim discipline
 
-This design gates the **text submitted to ElevenLabs TTS** and the resulting audio stream that the controlled bridge relays. It does not prove that the callee is who they claim to be, that an upstream assertion is true, or that a real organization has legally authorized the exchange. It is a reference enforcement architecture using synthetic demo data, not a HIPAA compliance claim, production validation, or certification.
+This architecture gates the **text submitted to ElevenLabs TTS** and confines the resulting audio to the controlled Twilio bridge. It does not prove the callee's real-world identity, that an upstream assertion is true, or that an organization has legally authorized an exchange. It is a reference enforcement architecture using synthetic demo data, not a HIPAA compliance claim, production validation, or certification.
 
-The current direct ElevenLabs Conversational AI setup remains a cooperative-agent demonstration and is **not** protected by this output boundary until the migration above is deployed and tested.
+Until the bridge is deployed and end-to-end tested, the existing direct ElevenLabs Conversational AI setup remains a cooperative-agent demonstration and is **not** protected by this output boundary.
