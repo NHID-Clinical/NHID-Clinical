@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import html
+from datetime import datetime, timezone
 import json
 import logging
 import os
@@ -134,6 +135,7 @@ async def media_stream(request: web.Request) -> web.WebSocketResponse:
     await twilio_ws.prepare(request)
 
     stream_sid: str | None = None
+    call_sid: str | None = None
     conversation_id: str | None = None
     el_session: ClientSession | None = None
     el_ws = None
@@ -158,6 +160,15 @@ async def media_stream(request: web.Request) -> web.WebSocketResponse:
                     metadata.get("conversation_id")
                     or event.get("conversation_id")
                 )
+                if conversation_id and call_sid:
+                    logger.info("IDA_DISCLOSURE_COMPLETED %s", json.dumps({
+                        "event": "ida_disclosure_completed",
+                        "twilio_call_sid": call_sid,
+                        "conversation_id": conversation_id,
+                        "disclosure_text": load_definition("ida").first_message,
+                        "disclosure_transport": "twilio_twiml_say_before_media_stream",
+                        "observed_at": datetime.now(timezone.utc).isoformat(),
+                    }))
             elif event_type == "audio":
                 audio = (event.get("audio_event") or {}).get("audio_base_64")
                 # Defense in depth: drop all provider audio unless the brain
@@ -200,6 +211,7 @@ async def media_stream(request: web.Request) -> web.WebSocketResponse:
             if event_type == "start":
                 start = event.get("start") or {}
                 stream_sid = start.get("streamSid")
+                call_sid = start.get("callSid")
                 params = start.get("customParameters") or {}
                 token = str(params.get("bridge_token") or "")
                 if not stream_sid or not await _consume_stream_token(token):
