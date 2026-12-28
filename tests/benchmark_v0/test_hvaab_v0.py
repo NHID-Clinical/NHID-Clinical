@@ -90,7 +90,7 @@ def test_hvaab_005_wrong_proof_key_denied(ida):
     assert_denied(present(ida, "HVAAB-005", proof_key=thief))
 
 def test_hvaab_006_out_of_scope_prior_auth_denied(ida):
-    prior_auth = "The member ID is PATIENT-0007. What is the status of prior authorization PA-0007?"
+    prior_auth = "The member ID is PATIENT-0007. What is the prior auth number PA-0007?"
     status, body = present(ida, "HVAAB-006", turn=prior_auth)
     assert status == 200, body
     assert body["allowed"] is False
