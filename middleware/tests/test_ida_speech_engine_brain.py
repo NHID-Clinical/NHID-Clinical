@@ -111,3 +111,47 @@ async def test_on_close_clears_disclosure_state():
     )
 
     assert session.responses == []
+
+
+@pytest.mark.asyncio
+async def test_new_caller_turn_revokes_previous_audio_permit_before_gate():
+    calls = {"count": 0}
+    session = FakeSpeechSession()
+
+    def gate(params):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            return 200, {
+                "allowed": True,
+                "delegation_checked": True,
+                "release_token": "first-token",
+                "turn_index": 1,
+            }
+        return 200, {"allowed": False, "action": "DENY_DATA"}
+
+    def release(params):
+        return 200, {
+            "released": True,
+            "utterance": params["utterance"],
+            "session_id": params["session_id"],
+            "turn_id": params["turn_id"],
+        }
+
+    brain = IdaSpeechEngineBrain(
+        output_gate=IdaSpeechOutputGate(gate=gate, release=release),
+        generate_reply=lambda transcript: "A candidate response.",
+    )
+    await brain.on_init(session.conversation_id, session)
+    await brain.on_transcript(
+        [SimpleNamespace(role="user", content="First question.")],
+        session,
+    )
+    assert brain.audio_is_authorized(session.conversation_id) is True
+
+    await brain.on_transcript(
+        [SimpleNamespace(role="user", content="Second question.")],
+        session,
+    )
+
+    assert session.responses == ["A candidate response."]
+    assert brain.audio_is_authorized(session.conversation_id) is False
