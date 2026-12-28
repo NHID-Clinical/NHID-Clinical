@@ -222,9 +222,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install Python test runner
-        run: pip install pytest pytest-asyncio
+      - name: Install Python test dependencies
+        run: pip install -r requirements.txt
       - name: Test Ida pre-TTS release gate
-        run: python -m pytest middleware/tests/test_ida_speech_output_gate.py middleware/tests/test_ida_speech_engine_brain.py -q
+        run: python -m pytest middleware/tests/test_ida_speech_output_gate.py middleware/tests/test_ida_speech_engine_brain.py middleware/tests/test_ida_speech_engine_call_route.py -q
       - name: Compile Speech Engine bridge modules
         run: python -m py_compile src/ida_speech_output_gate.py src/ida_speech_engine_brain.py scripts/ida_twilio_speech_bridge.py scripts/configure_ida_speech_engine.py
