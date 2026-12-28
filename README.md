@@ -40,7 +40,7 @@ The preprint presents the research framework, control concepts, design rationale
   <a href="https://nhid-clinical.org"><img alt="Website" src="https://img.shields.io/badge/Website-0d2846?style=for-the-badge"></a>&nbsp;
   <a href="https://nhid-clinical.org/specification.html"><img alt="Specification" src="https://img.shields.io/badge/Specification-0d2846?style=for-the-badge"></a>&nbsp;
   <a href="https://nhid-clinical.org/shadow-evaluation-guide.html"><img alt="Shadow evaluation" src="https://img.shields.io/badge/Shadow%20evaluation-14778f?style=for-the-badge"></a>
-  <a href="https://nhid-clinical.org/build-a-healthcare-voice-agent.html"><img alt="Build a healthcare voice agent" src="https://img.shields.io/badge/Build%20a%20voice%20agent-14778f?style=for-the-badge"></a>
+  <a href="https://nhid-clinical.org/developers.html#voice-agent-build"><img alt="Build a healthcare voice agent" src="https://img.shields.io/badge/Build%20a%20voice%20agent-14778f?style=for-the-badge"></a>
 </p>
 
 ---
@@ -49,7 +49,7 @@ The preprint presents the research framework, control concepts, design rationale
 
 ## Build a healthcare voice agent
 
-Start from Ida, the outbound caller-agent reference: [build guide](https://nhid-clinical.org/build-a-healthcare-voice-agent.html), [repository walkthrough](docs/build-a-healthcare-voice-agent.md), and [reusable prompt template](examples/voice-agent/agent-prompt-template.md). The guide covers the ElevenLabs + Twilio voice path, the pre-utterance NHID gate, delegated authority, and signed post-call evaluation. Synthetic data only; research-stage reference.
+Start from Ida, the outbound caller-agent reference: [build guide](https://nhid-clinical.org/developers.html#voice-agent-build), [repository walkthrough](docs/build-a-healthcare-voice-agent.md), and [reusable prompt template](examples/voice-agent/agent-prompt-template.md). The guide covers the ElevenLabs + Twilio voice path, the pre-utterance NHID gate, delegated authority, and signed post-call evaluation. Synthetic data only; research-stage reference.
 
 ## Try it in 30 seconds
 
