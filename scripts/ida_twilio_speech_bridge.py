@@ -241,6 +241,12 @@ async def media_stream(request: web.Request) -> web.WebSocketResponse:
     return twilio_ws
 
 
+async def healthz(request: web.Request) -> web.Response:
+    if client is None or speech_engine is None or brain is None:
+        return web.json_response({"status": "starting"}, status=503)
+    return web.json_response({"status": "ok"})
+
+
 async def on_startup(app: web.Application) -> None:
     global client, speech_engine, brain
     client = AsyncElevenLabs(api_key=os.environ["ELEVENLABS_API_KEY"])
@@ -254,6 +260,7 @@ def make_app() -> web.Application:
         raise RuntimeError("Missing Ida voice bridge configuration: " + missing)
     app = web.Application()
     app.on_startup.append(on_startup)
+    app.router.add_get("/healthz", healthz)
     app.router.add_post("/incoming-call", incoming_call)
     app.router.add_get("/media-stream", media_stream)
     app.router.add_get("/ws", speech_engine_brain)
@@ -261,4 +268,4 @@ def make_app() -> web.Application:
 
 
 if __name__ == "__main__":
-    web.run_app(make_app(), port=int(os.environ.get("IDA_BRIDGE_PORT", "3003")))
+    web.run_app(make_app(), host="0.0.0.0", port=int(os.environ.get("PORT", os.environ.get("IDA_BRIDGE_PORT", "3003"))))
