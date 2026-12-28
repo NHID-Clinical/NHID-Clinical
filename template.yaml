@@ -83,6 +83,8 @@ Resources:
       Policies:
         - AWSLambdaBasicExecutionRole
         - DynamoDBCrudPolicy:
+            TableName: !Ref UtteranceReleaseTable
+        - DynamoDBCrudPolicy:
             TableName: !Ref DemoCallStatusTable
         - DynamoDBCrudPolicy:
             TableName: !Ref RateLimitTable
@@ -90,6 +92,7 @@ Resources:
         Variables:
           DEMO_CALL_STATUS_TABLE: !Ref DemoCallStatusTable
           RATE_LIMIT_TABLE: !Ref RateLimitTable
+          UTTERANCE_RELEASE_TABLE: !Ref UtteranceReleaseTable
           CLOUDFLARE_TURNSTILE_SECRET: !Ref CloudflareTurnstileSecret
           ELEVENLABS_API_KEY: !Ref ElevenLabsApiKey
           ELEVENLABS_PHONE_NUMBER_ID: !Ref ElevenLabsPhoneNumberId
@@ -170,6 +173,12 @@ Resources:
           Properties:
             RestApiId: !Ref NHIDApi
             Path: /v1/ida/gate
+            Method: POST
+        IdaReleasePost:
+          Type: Api
+          Properties:
+            RestApiId: !Ref NHIDApi
+            Path: /v1/ida/release
             Method: POST
         BadgeGet:
           Type: Api
@@ -272,6 +281,22 @@ Resources:
           KeyType: HASH
       TimeToLiveSpecification:
         AttributeName: ttl
+        Enabled: true
+
+  # One-use utterance grants are shared across Lambda workers and consumed atomically.
+  UtteranceReleaseTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: nhid-utterance-release
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: token_hash
+          AttributeType: S
+      KeySchema:
+        - AttributeName: token_hash
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expires_at
         Enabled: true
 
   # ── Website demo feature: rate-limit counters (NOT the governance framework) ─
