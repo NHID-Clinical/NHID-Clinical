@@ -29,7 +29,7 @@ logger = logging.getLogger("nhid.ida.twilio_bridge")
 SPEECH_ENGINE_ID = os.environ.get("SPEECH_ENGINE_ID", "").strip()
 PUBLIC_BRIDGE_URL = os.environ.get("PUBLIC_BRIDGE_URL", "").rstrip("/")
 PUBLIC_BRIDGE_WS_URL = os.environ.get("PUBLIC_BRIDGE_WS_URL", "").strip()
-TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
+TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()\nSPEECH_ENGINE_SHARED_SECRET = os.environ.get("SPEECH_ENGINE_SHARED_SECRET", "").strip()
 
 client: AsyncElevenLabs | None = None
 speech_engine: Any = None
@@ -42,7 +42,7 @@ def _configuration_error() -> str | None:
     required = {
         "ELEVENLABS_API_KEY": os.environ.get("ELEVENLABS_API_KEY", "").strip(),
         "SPEECH_ENGINE_ID": SPEECH_ENGINE_ID,
-        "TWILIO_AUTH_TOKEN": TWILIO_AUTH_TOKEN,
+        "TWILIO_AUTH_TOKEN": TWILIO_AUTH_TOKEN,\n        "SPEECH_ENGINE_SHARED_SECRET": SPEECH_ENGINE_SHARED_SECRET,
         "PUBLIC_BRIDGE_URL": PUBLIC_BRIDGE_URL,
         "PUBLIC_BRIDGE_WS_URL": PUBLIC_BRIDGE_WS_URL,
         "OPENAI_API_KEY": os.environ.get("OPENAI_API_KEY", "").strip(),
@@ -75,7 +75,7 @@ async def incoming_call(request: web.Request) -> web.Response:
     form = await request.post()
     signature = request.headers.get("X-Twilio-Signature", "")
     canonical_url = PUBLIC_BRIDGE_URL + request.rel_url.path_qs
-    if not RequestValidator(TWILIO_AUTH_TOKEN).validate(canonical_url, form, signature):
+    if not RequestValidator(TWILIO_AUTH_TOKEN).validate(canonical_url, dict(form), signature):
         return web.Response(status=403, text="forbidden")
 
     token = await _issue_stream_token()
