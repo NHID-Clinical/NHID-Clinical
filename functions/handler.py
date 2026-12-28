@@ -804,10 +804,8 @@ def _handle_demo_sms_optin(event: dict) -> dict:
     digits = re.sub(r"\D", "", phone)
     if not digits.startswith("1"):
         digits = "1" + digits
-    if not re.fullmatch(r"1[2-9]\\d{2}[2-9]\\d{6}", digits):
+    if len(digits) != 11:
         return _error(400, "Phone number must be a valid US number in E.164 format")
-    if not re.fullmatch(r"\\+1[2-9]\\d{2}[2-9]\\d{6}", from_number):
-        return _error(503, "Ida voice number must be a valid US E.164 Twilio number")
     e164 = "+" + digits
 
     from functions import rate_limiter
@@ -864,8 +862,10 @@ def _handle_ida_speech_engine_call(event: dict) -> dict:
     digits = re.sub(r"\D", "", phone)
     if not digits.startswith("1"):
         digits = "1" + digits
-    if len(digits) != 11:
+    if not re.fullmatch(r"1[2-9]\d{2}[2-9]\d{6}", digits):
         return _error(400, "Phone number must be a valid US number in E.164 format")
+    if not re.fullmatch(r"\+1[2-9]\d{2}[2-9]\d{6}", from_number):
+        return _error(503, "Ida voice number must be a valid US E.164 Twilio number")
     e164 = "+" + digits
 
     from functions import rate_limiter
