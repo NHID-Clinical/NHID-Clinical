@@ -33,8 +33,7 @@ and the patient is not on the call.
    collection) are stored beside the engine's result and labelled "vendor
    self-evaluation (ElevenLabs), not NHID evidence". The engine never reads them.
 
-The prompt is an instruction to the model, not a guarantee. Step 3 is what shows
-whether the call followed it.
+The prompt and two-tool sequence are still cooperative-agent controls, not a hard audio boundary. A model can ignore a tool instruction and speak anyway. The release token is consumed atomically in DynamoDB, across Lambda workers, but this does not intercept ElevenLabs audio. Do not claim technical prevention of rogue speech until a provider-side media/output enforcement point is deployed and tested. Step 3 audits what was actually said.
 
 ## Setup
 
@@ -110,7 +109,42 @@ in-process with fresh keys.
 `/v1/demo/call` checks its configuration before the CAPTCHA or the rate limiter,
 so an unconfigured service costs nothing and makes no network call.
 
-### Part C — the gate tool (after the deploy)
+### Part C — gate and release tools (after the deploy)
+
+Configure both webhook tools. Do not skip the second tool.
+
+**Tool 1 — nhid_gate**
+
+| Field | Value |
+| :-- | :-- |
+| Name | `nhid_gate` |
+| Method | `POST` |
+| URL | `https://gfvq4swdtf.execute-api.us-east-1.amazonaws.com/prod/v1/ida/gate` |
+| Timeout | 5 seconds |
+| `session_id` | dynamic variable `system__conversation_id` |
+| `turn` | exact sentence Ida proposes to say |
+| `heard` | what the representative just said |
+| `disclosed` | whether AI disclosure was heard |
+
+**Tool 2 — nhid_release**
+
+| Field | Value |
+| :-- | :-- |
+| Name | `nhid_release` |
+| Method | `POST` |
+| URL | `https://gfvq4swdtf.execute-api.us-east-1.amazonaws.com/prod/v1/ida/release` |
+| Timeout | 3 seconds |
+| `release_token` | exact token returned by nhid_gate |
+| `session_id` | same dynamic conversation ID |
+| `turn_id` | `turn_index` returned by nhid_gate |
+| `utterance` | exact same sentence submitted to nhid_gate |
+
+The release service stores only a SHA-256 hash of the random token as its
+DynamoDB key. The record binds the call, turn, exact text, and 15-second expiry.
+A conditional delete returns the sentence once; replay, mutation, expiry, or
+wrong call/turn fails closed. The SAM template provisions the table and grants
+the Lambda function access. Local tests use the in-process reference authority.
+
 
 **Tools → Add tool → Webhook**:
 
