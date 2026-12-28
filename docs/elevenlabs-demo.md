@@ -33,7 +33,11 @@ and the patient is not on the call.
    collection) are stored beside the engine's result and labelled "vendor
    self-evaluation (ElevenLabs), not NHID evidence". The engine never reads them.
 
-The prompt and two-tool sequence are still cooperative-agent controls, not a hard audio boundary. A model can ignore a tool instruction and speak anyway. The release token is consumed atomically in DynamoDB, across Lambda workers, but this does not intercept ElevenLabs audio. Do not claim technical prevention of rogue speech until a provider-side media/output enforcement point is deployed and tested. Step 3 audits what was actually said.
+The prompt and two-tool sequence are still cooperative-agent controls, not a hard audio boundary. A model can ignore a tool instruction and speak anyway.
+
+The middleware now includes `UtteranceGatedMediaPipelineHandler`, a provider-neutral output enforcement component. It rejects raw outbound audio, redeems the one-use `/v1/ida/release` grant, verifies the exact returned call/turn/text, and only then passes that exact text to an injected server-side TTS renderer. Audio frames from that renderer are the only frames the component transmits. See `middleware/src/media/UtteranceGatedMediaPipeline.ts`.
+
+**Important: this component is not yet connected to the current ElevenLabs Conversational AI direct-to-Twilio media path.** The current setup below still allows ElevenLabs to generate and stream its own audio outside this middleware. Therefore it is not yet a hard audio boundary for the live Ida demo. To activate the boundary, the phone call's media path must terminate at a controlled Twilio/SIP/WebRTC adapter, all outbound audio must pass through `UtteranceGatedMediaPipelineHandler`, and the injected renderer must synthesize only the redeemed text. There must be no parallel provider-to-phone audio route. The adapter must be integration-tested against the actual provider before NHID claims technical prevention. Step 3 remains post-call audit, not prevention.
 
 ## Setup
 
