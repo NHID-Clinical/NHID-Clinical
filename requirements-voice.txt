@@ -1,0 +1,10 @@
+# Optional dependencies for the separately deployed Ida Speech Engine + Twilio bridge.
+# The core NHID policy API and test suite do not require these packages.
+-r requirements.txt
+
+# Speech Engine SDK version documented and exercised for the integration.
+elevenlabs>=2.75.0,<3.0.0
+
+# Twilio Media Streams WebSocket bridge and signed webhook validation.
+aiohttp>=3.9.0,<4.0.0
+twilio>=9.0.0,<10.0.0
