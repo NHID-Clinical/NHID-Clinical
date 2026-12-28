@@ -859,7 +859,7 @@ def _handle_ida_speech_engine_call(event: dict) -> dict:
     phone = str(body.get("phone", "")).strip()
     if not phone:
         return _error(400, "Missing required field: 'phone'")
-    digits = re.sub(r"\\D", "", phone)
+    digits = re.sub(r"\D", "", phone)
     if not digits.startswith("1"):
         digits = "1" + digits
     if len(digits) != 11:
