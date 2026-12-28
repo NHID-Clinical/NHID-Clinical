@@ -54,6 +54,7 @@ async def main() -> None:
                 "agent_response_complete",
             ],
         ),
+        overrides={"first_message": False},
     )
     print(engine.engine_id)
 
