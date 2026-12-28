@@ -695,12 +695,9 @@
           "Build a healthcare voice agent"
         ],
         "developers.html": [
-          "Build a healthcare voice agent"
-        ],
-        "build-a-healthcare-voice-agent.html": [
-          "caller-agent",
-          "synthetic data only",
-          "/v1/ida/gate"
+          "Build a healthcare voice agent",
+          "/v1/ida/gate",
+          "synthetic data only"
         ],
         "docs/build-a-healthcare-voice-agent.md": [
           "/v1/ida/gate",
