@@ -136,6 +136,8 @@ def lambda_handler(event: dict, context) -> dict:
         return _handle_gate_turn(event)
     if "/gate/challenge" in path:
         return _handle_gate_challenge(event)
+    if "/ida/release" in path:
+        return _handle_ida_release(event)
     if "/ida/gate" in path:
         return _handle_ida_gate(event)
 
@@ -402,7 +404,61 @@ def ida_gate(params: dict) -> tuple[int, dict]:
     if _IDA_SIGNER is None:
         return 503, {"error": "Ida's demonstration credentials are not configured "
                               "(scripts/ida_demo_credentials.py)."}
-    return _IDA_SIGNER.gate(params or {}, get_challenge=gate_challenge, payer_gate=gate_turn)
+    status, result = _IDA_SIGNER.gate(params or {}, get_challenge=gate_challenge, payer_gate=gate_turn)
+    if status != 200:
+        return status, result
+    if result.get("allowed") is True and result.get("delegation_checked") is True:
+        try:
+            from src.ida_release_service import issue
+            token, expires_at = issue(
+                session_id=str(result["session_id"]),
+                turn_id=str(result["turn_index"]),
+                utterance=str(params["turn"]),
+            )
+        except Exception as exc:
+            logger.error("Ida release issue failed: %s", exc)
+            return 503, {"error": "Release service unavailable; do not speak."}
+        result["release_token"] = token
+        result["release_expires_at"] = expires_at
+    else:
+        result["release_token"] = None
+    result["release_required"] = True
+    return status, result
+
+
+def ida_release(params: dict) -> tuple[int, dict]:
+    params = params or {}
+    required = ("release_token", "session_id", "turn_id", "utterance")
+    if any(not params.get(key) for key in required):
+        return 400, {"error": "release_token, session_id, turn_id, and utterance are required"}
+    try:
+        from src.ida_release_service import consume
+        utterance = consume(
+            token=str(params["release_token"]),
+            session_id=str(params["session_id"]),
+            turn_id=str(params["turn_id"]),
+            utterance=params["utterance"],
+        )
+    except Exception as exc:
+        logger.error("Ida release consume failed: %s", exc)
+        return 503, {"error": "Release service unavailable; do not speak."}
+    if utterance is None:
+        return 403, {"error": "Release denied, expired, mismatched, or already consumed"}
+    return 200, {"released": True, "utterance": utterance,
+                 "session_id": params["session_id"], "turn_id": str(params["turn_id"])}
+
+
+def _handle_ida_release(event: dict) -> dict:
+    params = dict(event.get("queryStringParameters") or {})
+    if not params:
+        body, parse_error = _parse_json_body(event, allow_empty=True)
+        if parse_error:
+            return parse_error
+        params = body or {}
+    status, result = ida_release(params)
+    if status != 200:
+        return _error(status, result["error"])
+    return _ok(result)
 
 
 def _handle_ida_gate(event: dict) -> dict:
