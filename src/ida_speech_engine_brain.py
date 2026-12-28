@@ -70,6 +70,8 @@ class IdaSpeechEngineBrain:
         if conversation_id not in self._disclosure_heard:
             return
 
+        # A new caller turn ends the previous audio authorization window.
+        self.clear_authorized_audio(conversation_id)
         messages = list(transcript or [])
         heard = ""
         for message in reversed(messages):
