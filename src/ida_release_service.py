@@ -35,7 +35,8 @@ def issue(*, session_id: str, turn_id: str, utterance: str, ttl_seconds: int = 1
         table.put_item(Item={
             "token_hash": hashlib.sha256(token.encode()).hexdigest(),
             "session_id": session_id, "turn_id": turn_id,
-            "utterance_sha256": hashlib.sha256(utterance.encode("utf-8")).hexdigest(),\n            "expires_at": expires_at,
+            "utterance_sha256": hashlib.sha256(utterance.encode("utf-8")).hexdigest(),
+            "expires_at": expires_at,
         })
     return token, expires_at
 
@@ -56,7 +57,8 @@ def consume(*, token: str, session_id: str, turn_id: str, utterance: str):
             ConditionExpression="expires_at > :now AND session_id = :sid AND turn_id = :tid AND utterance_sha256 = :digest",
             ExpressionAttributeValues={
                 ":now": int(time.time()), ":sid": session_id,
-                ":tid": turn_id,\n                ":digest": hashlib.sha256(utterance.encode("utf-8")).hexdigest(),
+                ":tid": turn_id,
+                ":digest": hashlib.sha256(utterance.encode("utf-8")).hexdigest(),
             },
             ReturnValues="ALL_OLD",
         )
