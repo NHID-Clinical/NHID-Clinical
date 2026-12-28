@@ -146,22 +146,6 @@ wrong call/turn fails closed. The SAM template provisions the table and grants
 the Lambda function access. Local tests use the in-process reference authority.
 
 
-**Tools → Add tool → Webhook**:
-
-| Field | Value |
-| :-- | :-- |
-| Name | `nhid_gate` |
-| Method | `POST` |
-| URL | `https://gfvq4swdtf.execute-api.us-east-1.amazonaws.com/prod/v1/ida/gate` |
-| Timeout | 5 seconds (a slow or failed check counts as "no") |
-| `session_id` | dynamic variable `system__conversation_id` |
-| `turn` (string, required) | the exact sentence the agent is about to say |
-| `heard` (string) | what the representative just said |
-| `disclosed` (boolean, required) | true if the representative has heard and acknowledged that the caller is an AI |
-
-The route takes the same keys as a query string or a JSON body, and `disclosed`
-accepts a JSON boolean or the strings `true`/`false`.
-
 ## The post-call webhook
 
 ### Authentication
