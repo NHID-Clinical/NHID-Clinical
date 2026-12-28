@@ -2,7 +2,7 @@
 
 Use this as a starting point for an outbound administrative voice agent that calls a payer's provider-services line on behalf of a provider organization. The caller-agent places the call; the payer representative receives it; the patient is not on the call.
 
-Replace every bracketed field. Keep the scope narrow. This is a prompt template, not a security control. Enforce sensitive actions through a server-side gate.
+**Synthetic data only.** Replace every bracketed field. Keep the scope narrow. This is a prompt template, not a security control. Enforce sensitive actions through a server-side gate.
 
 ## First message
 
