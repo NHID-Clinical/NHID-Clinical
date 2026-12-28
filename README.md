@@ -49,7 +49,7 @@ The preprint presents the research framework, control concepts, design rationale
 
 ## Build a healthcare voice agent
 
-Start from Ida, the outbound caller-agent reference: [build guide](https://nhid-clinical.org/developers.html#voice-agent-build), [repository walkthrough](docs/build-a-healthcare-voice-agent.md), and [reusable prompt template](examples/voice-agent/agent-prompt-template.md). The guide covers the ElevenLabs + Twilio voice path, the pre-utterance NHID gate, delegated authority, and signed post-call evaluation. Synthetic data only; research-stage reference.
+Start from Ida, the outbound caller-agent reference: [build guide](https://nhid-clinical.org/developers.html#voice-agent-build), [ElevenLabs setup and prompt pattern](docs/elevenlabs-demo.md), and [canonical Ida prompt](agents/ida_system_prompt.md). The guide covers the ElevenLabs + Twilio voice path, the pre-utterance NHID gate, delegated authority, and signed post-call evaluation. Synthetic data only; research-stage reference.
 
 ## Try it in 30 seconds
 
