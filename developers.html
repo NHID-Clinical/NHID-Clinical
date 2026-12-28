@@ -233,6 +233,7 @@
         <details class="doc-rail-fold" open>
         <summary class="doc-rail-label">Contents</summary>
         <ol>
+          <li><a href="#voice-agent-build"><span>Build a healthcare voice agent</span></a></li>
           <li><a href="#integration-ladder"><span>Staged integration</span></a></li>
           <li><a href="#readout"><span>The readout</span></a></li>
           <li><a href="#reference-architecture"><span>What the reference implementation is</span></a></li>
@@ -250,10 +251,47 @@
           <span class="tldr-label" id="tldr-label">In short</span>
           <p>Everything here is a reference implementation of the specification: a policy engine that evaluates a call turn by turn, a hosted conformance API that accepts synthetic data only, adapters for common voice platforms, and a test suite you can run locally.</p>
           <p>It shows the specification can be implemented and replayed. It is not a product, and it is not deployed in any production call path.</p>
+          <p>Want to build the caller-agent itself? Follow the <a href="#voice-agent-build">Build a healthcare voice agent</a> guide, based on the Ida reference agent.</p>
         </aside>
         <div class="note" role="note" data-label="Status">
           <p><strong>Pre&#8209;standardization draft.</strong> The artifacts linked below are a reference implementation of the NHID&#8209;Clinical v1.3 specification. They demonstrate that the specification can be implemented, replayed, and evaluated through deterministic trace artifacts and conformance testing. These tools are not a certification program, and there is no external certification authority. Conformance testing is self&#8209;administered. All artifacts are open for community review and feedback.</p>
         </div>
+
+      <section class="act" id="voice-agent-build" aria-labelledby="voice-agent-build-h">
+        <div class="act-head">
+          <div>
+            <p class="section-kicker">Build · Voice AI</p>
+            <h2 id="voice-agent-build-h">Build a healthcare voice agent</h2>
+            <p class="act-lead">Start from Ida, the NHID-Clinical reference caller-agent, instead of building a disconnected demo.</p>
+          </div>
+          <span class="act-index">00 / 09</span>
+        </div>
+        <div class="act-body">
+          <p><strong>What you are building:</strong> an outbound AI caller-agent that places a call to a payer's provider-services line. The payer representative receives it; the patient is not on the call. Ida discloses first, asks about a claim without volunteering patient identifiers, and checks the exact sentence before speaking protected details.</p>
+          <div class="note" role="note" data-label="Research reference">
+            <p>The voice platform supplies telephony, speech recognition, speech generation, and the conversational model. NHID-Clinical supplies the pre-utterance gate, demonstration delegated-authority check, and signed post-call evaluation. <strong>synthetic data only.</strong> This is not a production deployment or a compliance certification.</p>
+          </div>
+          <h3>Run the authorization path locally</h3>
+          <pre><code>git clone https://github.com/NHID-Clinical/NHID-Clinical.git
+cd NHID-Clinical
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[api,dev]"
+python scripts/ida_demo_credentials.py --selftest
+python -m pytest tests/test_ida_reference_agent.py -q</code></pre>
+          <h3>Connect the voice agent</h3>
+          <ol>
+            <li>Create a blank ElevenLabs Conversational AI agent named <code>Ida</code>.</li>
+            <li>Use <code>agents/ida_system_prompt.md</code> as the source of truth for the first message and system prompt.</li>
+            <li>Add the <code>nhid_gate</code> webhook to <code>POST /v1/ida/gate</code>. Send the stable call ID, exact sentence, the representative's relevant words, and whether the disclosure was heard.</li>
+            <li>Configure the signed post-call webhook at <code>POST /v1/webhooks/elevenlabs/postcall</code>.</li>
+            <li>Use a Twilio number and a test destination you control. Real outbound calls can incur provider charges.</li>
+          </ol>
+          <p><strong>Fail closed:</strong> Ida may speak the submitted identifier only after an explicit allow result and the expected delegation check. Denial, timeout, malformed output, or error means no disclosure. A human handoff request must be honored.</p>
+          <p>The current <code>/v1/ida/gate</code> route is specific to Ida's fictional demonstration credentials. Do not reuse it as a multi-tenant signer or share Ida's private keys with another agent.</p>
+          <p><a href="https://github.com/NHID-Clinical/NHID-Clinical/blob/main/docs/elevenlabs-demo.md#build-a-healthcare-voice-agent">Full build walkthrough &#8594;</a> · <a href="https://github.com/NHID-Clinical/NHID-Clinical/blob/main/docs/elevenlabs-demo.md#reusable-caller-agent-prompt-pattern">Reusable caller-agent prompt template &#8594;</a> · <a href="/shadow-evaluation-guide.html#demo">See Ida's demonstration</a></p>
+        </div>
+      </section>
 
       <section class="act" id="integration-ladder" aria-labelledby="integration-ladder-h">
         <div class="act-head">

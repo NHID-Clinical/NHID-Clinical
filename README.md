@@ -40,11 +40,16 @@ The preprint presents the research framework, control concepts, design rationale
   <a href="https://nhid-clinical.org"><img alt="Website" src="https://img.shields.io/badge/Website-0d2846?style=for-the-badge"></a>&nbsp;
   <a href="https://nhid-clinical.org/specification.html"><img alt="Specification" src="https://img.shields.io/badge/Specification-0d2846?style=for-the-badge"></a>&nbsp;
   <a href="https://nhid-clinical.org/shadow-evaluation-guide.html"><img alt="Shadow evaluation" src="https://img.shields.io/badge/Shadow%20evaluation-14778f?style=for-the-badge"></a>
+  <a href="https://nhid-clinical.org/developers.html#voice-agent-build"><img alt="Build a healthcare voice agent" src="https://img.shields.io/badge/Build%20a%20voice%20agent-14778f?style=for-the-badge"></a>
 </p>
 
 ---
 
 > **AI agents now phone insurers and ask for patients' data.** "I'm calling from Dr. Patel's office, can I get the member's eligibility?" The representative has seconds to decide, and nothing tells them whether the caller is a person, an AI, or who it really works for. NHID-Clinical checks every turn of that call: did the agent say it is an AI *before* asking for protected data, and, when the provider has issued a signed delegation, is this agent authorized for this request? It denies what falls outside that authority, hands over to a human when asked, and records which patient's record was asked for, refused calls included. Caller-detection products can tell a payer the caller is a bot. NHID-Clinical asks whether this bot is allowed to hear about this patient.
+
+## Build a healthcare voice agent
+
+Start from Ida, the outbound caller-agent reference: [build guide](https://nhid-clinical.org/developers.html#voice-agent-build), [ElevenLabs setup and prompt pattern](docs/elevenlabs-demo.md), and [canonical Ida prompt](agents/ida_system_prompt.md). The guide covers the ElevenLabs + Twilio voice path, the pre-utterance NHID gate, delegated authority, and signed post-call evaluation. Synthetic data only; research-stage reference.
 
 ## Try it in 30 seconds
 
