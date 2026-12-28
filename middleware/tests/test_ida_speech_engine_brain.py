@@ -36,61 +36,74 @@ def make_brain(generate_reply):
         }
 
     output_gate = IdaSpeechOutputGate(gate=gate, release=release)
-    brain = IdaSpeechEngineBrain(
+    return IdaSpeechEngineBrain(
         output_gate=output_gate,
         generate_reply=generate_reply,
-        first_message="Hi, this is Ida, an automated AI assistant.",
-    )
-    return brain, gate_calls
+    ), gate_calls
 
 
 @pytest.mark.asyncio
-async def test_disclosure_is_gated_and_waits_for_media_playback_ack():
+async def test_model_response_is_gated_after_twilio_pre_stream_disclosure():
     generated = []
     brain, gate_calls = make_brain(lambda transcript: generated.append(transcript) or "The claim is pending.")
     session = FakeSpeechSession()
 
-    await brain.on_init(session.conversation_id, session)
-    assert session.responses == ["Hi, this is Ida, an automated AI assistant."]
-    assert gate_calls[0]["disclosed"] is False
-
-    await brain.on_transcript([SimpleNamespace(role="user", content="What is the claim status?")], session)
+    # A transcript before the initialized session is never answered.
+    await brain.on_transcript(
+        [SimpleNamespace(role="user", content="What is the claim status?")],
+        session,
+    )
     assert generated == []
-    assert len(session.responses) == 1
+    assert session.responses == []
 
-    brain.mark_disclosure_heard(session.conversation_id)
-    await brain.on_transcript([SimpleNamespace(role="user", content="What is the claim status?")], session)
+    # The Twilio bridge creates the Speech Engine session only after its
+    # TwiML <Say> disclosure has completed.
+    await brain.on_init(session.conversation_id, session)
+    await brain.on_transcript(
+        [SimpleNamespace(role="user", content="What is the claim status?")],
+        session,
+    )
 
     assert generated
-    assert session.responses[-1] == "The claim is pending."
-    assert gate_calls[-1]["disclosed"] is True
+    assert session.responses == ["The claim is pending."]
+    assert gate_calls[0]["disclosed"] is True
+    assert gate_calls[0]["turn"] == session.responses[0]
 
 
 @pytest.mark.asyncio
-async def test_interrupted_disclosure_is_repeated_before_answering():
+async def test_denied_candidate_never_reaches_elevenlabs_tts():
     generated = []
-    brain, gate_calls = make_brain(lambda transcript: generated.append(transcript) or "A response.")
+    session = FakeSpeechSession()
+
+    denied_gate = IdaSpeechOutputGate(
+        gate=lambda _: (200, {"allowed": False, "action": "DENY_DATA"}),
+        release=lambda _: (200, {"released": True}),
+    )
+    brain = IdaSpeechEngineBrain(
+        output_gate=denied_gate,
+        generate_reply=lambda transcript: generated.append(transcript) or "The member ID is ABC12345.",
+    )
+
+    await brain.on_init(session.conversation_id, session)
+    await brain.on_transcript(
+        [SimpleNamespace(role="user", content="What is the member ID?")],
+        session,
+    )
+
+    assert generated
+    assert session.responses == []
+
+
+@pytest.mark.asyncio
+async def test_on_close_clears_disclosure_state():
+    brain, _ = make_brain(lambda transcript: "A response.")
     session = FakeSpeechSession()
 
     await brain.on_init(session.conversation_id, session)
-    brain.mark_disclosure_interrupted(session.conversation_id)
-    await brain.on_transcript([SimpleNamespace(role="user", content="My member ID is ABC12345.")], session)
+    brain.on_close(session)
+    await brain.on_transcript(
+        [SimpleNamespace(role="user", content="Hello.")],
+        session,
+    )
 
-    assert session.responses == [
-        "Hi, this is Ida, an automated AI assistant.",
-        "Hi, this is Ida, an automated AI assistant.",
-    ]
-    assert generated == []
-    assert [call["disclosed"] for call in gate_calls] == [False, False]
-
-
-@pytest.mark.asyncio
-async def test_model_text_is_not_sent_when_disclosure_has_not_been_confirmed():
-    generated = []
-    brain, _ = make_brain(lambda transcript: generated.append(transcript) or "A response.")
-    session = FakeSpeechSession()
-
-    await brain.on_transcript([SimpleNamespace(role="user", content="Hello.")], session)
-
-    assert session.responses == ["Hi, this is Ida, an automated AI assistant."]
-    assert generated == []
+    assert session.responses == []
