@@ -81,6 +81,8 @@ Set these secrets/configuration values in the bridge service's secret store:
 - `SPEECH_ENGINE_ID`
 - `SPEECH_ENGINE_SHARED_SECRET`
 - `OPENAI_API_KEY`
+- `IDA_AGENT_KEY_B64` and `IDA_PRACTICE_KEY_B64` (demo signing keys from `scripts/ida_demo_credentials.py`)
+- `NHID_TRUST_ANCHORS` (the fictional practice's public trust anchor, matching the demo issuer)
 - `TWILIO_AUTH_TOKEN`
 - `PUBLIC_BRIDGE_URL` (for example, `https://voice.example.org`)
 - `PUBLIC_BRIDGE_WS_URL` (for example, `wss://voice.example.org/media-stream`)
@@ -119,7 +121,7 @@ For the Lambda call-start route, deploy with:
 
 Then call `POST /v1/ida/speech-engine/call` with the phone number and Turnstile token. The existing `POST /v1/demo/call` remains the legacy native ElevenLabs path and is **not** protected by this output boundary.
 
-The bridge's stream tokens are process-local. Do not scale this service horizontally until the token store is moved to a shared atomic store or requests are pinned to the issuing process.
+The bridge's stream tokens are process-local. With `UTTERANCE_RELEASE_TABLE` unset, the one-use release grants and gate challenges are also process-local; this is intentional for the single-process demo because gate and release run inside the same bridge. Do not scale this service horizontally until all one-use state is moved to shared atomic stores or requests are pinned to the issuing process.
 
 ## Still required before claiming live enforcement
 
