@@ -87,7 +87,21 @@ Set these secrets/configuration values in the bridge service's secret store:
 
 Set `IDA_LLM_MODEL` optionally; default is `gpt-4.1-mini`.
 
-Create an ElevenLabs Speech Engine resource with its brain WebSocket URL set to `wss://voice.example.org/ws`. Configure the resource's request headers with `x-api-key: <SPEECH_ENGINE_SHARED_SECRET>`; the bridge checks this in addition to the SDK's ElevenLabs JWT verification. Configure ASR input and TTS output as `ulaw_8000` so the Twilio bridge does not need to transcode. Disable any provider-configured first message; Twilio's pre-stream disclosure is the only initial greeting.
+Create and configure the resource with the repository script:
+
+```bash
+IDA_BRAIN_WS_URL=wss://voice.example.org/ws \
+SPEECH_ENGINE_SHARED_SECRET='<same-secret-as-bridge>' \
+python scripts/configure_ida_speech_engine.py
+```
+
+The script creates the Speech Engine, sets its brain WebSocket URL, configures
+`x-api-key: <SPEECH_ENGINE_SHARED_SECRET>` as a request header, and sets ASR
+input and TTS output to `ulaw_8000`. It prints the new engine ID; set that as
+`SPEECH_ENGINE_ID` in the bridge service. The bridge checks the shared secret
+in addition to the SDK's ElevenLabs JWT verification. Disable any
+provider-configured first message; Twilio's pre-stream disclosure is the only
+initial greeting.
 
 Run the bridge:
 
