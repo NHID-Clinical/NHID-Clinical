@@ -129,10 +129,10 @@ def openai_reply_generator() -> ReplyGenerator:
         for message in transcript:
             role = getattr(message, "role", None)
             content = getattr(message, "content", None)
-            if role not in ("user", "agent") or not isinstance(content, str):
+            if role not in ("user", "agent", "assistant") or not isinstance(content, str):
                 continue
             messages.append({
-                "role": "assistant" if role == "agent" else "user",
+                "role": "assistant" if role in ("agent", "assistant") else "user",
                 "content": content,
             })
         response = await client.responses.create(
