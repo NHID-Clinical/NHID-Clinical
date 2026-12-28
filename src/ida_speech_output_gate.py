@@ -57,14 +57,17 @@ class IdaSpeechOutputGate:
         if not session_id or not turn_id or not isinstance(utterance, str) or not utterance.strip():
             return SpeechReleaseResult(False, session_id, turn_id, "INVALID_SPEECH_REQUEST")
 
-        status, decision = self._gate({
+        gate_params = {
             "session_id": session_id,
             "turn_index": turn_id,
             "turn": utterance,
             "heard": heard,
             "disclosed": disclosed,
             "actor_id": self._actor_id,
-        })
+        }
+        # The gate and release implementations are synchronous (and may touch
+        # DynamoDB). Keep them off the WebSocket event loop.
+        status, decision = await asyncio.to_thread(self._gate, gate_params)
         if (
             status != 200 or not isinstance(decision, dict)
             or decision.get("allowed") is not True
@@ -74,12 +77,13 @@ class IdaSpeechOutputGate:
             return SpeechReleaseResult(False, session_id, turn_id, "NHID_GATE_DENIED")
 
         authorized_turn_id = str(decision.get("turn_index", turn_id))
-        release_status, released = self._release({
+        release_params = {
             "release_token": decision["release_token"],
             "session_id": session_id,
             "turn_id": authorized_turn_id,
             "utterance": utterance,
-        })
+        }
+        release_status, released = await asyncio.to_thread(self._release, release_params)
         if (
             release_status != 200 or not isinstance(released, dict)
             or released.get("released") is not True
