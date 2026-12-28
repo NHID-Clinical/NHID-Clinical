@@ -74,7 +74,7 @@ def lambda_handler(event: dict, context) -> dict:
       POST /v1/cts/evaluate                  — run conformance test suite, no API key required
       POST /v1/webhooks/twilio-demo/voice    — scripted demo line TwiML, no API key (website demo, not framework)
       GET  /v1/demo/call-status              — live demo call status, no API key (website demo, not framework)
-      POST /v1/demo/call                     — trigger Ida outbound demo call, Turnstile+rate-limited (website demo, not framework)
+      POST /v1/demo/call                     — legacy native ElevenLabs demo call, Turnstile+rate-limited (no hard audio boundary)\n      POST /v1/ida/speech-engine/call        — Twilio call through the controlled Speech Engine media bridge, Turnstile+rate-limited
       POST /v1/demo/sms-opt-in               — web opt-in to text the starter-pack link, consent+Turnstile+rate-limited (website demo, not framework)
       POST /v1/webhooks/elevenlabs/postcall  — ElevenLabs post-call webhook for the Ida demo, HMAC-signed (ElevenLabs-Signature), no API key (website demo, not framework)
       POST /v1/identity/verify-passport      — verify an agent passport against a CALLER-SUPPLIED provider key: a consistency check, not a trust decision, no API key required
@@ -834,6 +834,73 @@ def _handle_demo_sms_optin(event: dict) -> dict:
         return _error(502, "SMS send failed")
 
     return _ok({"status": "sent"})
+
+
+def _handle_ida_speech_engine_call(event: dict) -> dict:
+    """Start Ida through Twilio's controlled Speech Engine media bridge.
+
+    This route never falls back to the native ElevenLabs direct-call integration.
+    It requires an explicitly configured Twilio voice number and bridge URL.
+    """
+    body, parse_error = _parse_json_body(event)
+    if parse_error:
+        return parse_error
+
+    account_sid = os.environ.get("TWILIO_ACCOUNT_SID", "").strip()
+    auth_token = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
+    from_number = os.environ.get("IDA_TWILIO_FROM_NUMBER", "").strip()
+    bridge_url = os.environ.get("IDA_BRIDGE_PUBLIC_URL", "").strip().rstrip("/")
+    if not all((account_sid, auth_token, from_number, bridge_url, _HTTPX_OK)):
+        return _error(503, "Ida Speech Engine Twilio bridge is not configured")
+
+    if not _verify_turnstile(str(body.get("turnstile_token", ""))):
+        return _error(400, "CAPTCHA verification failed")
+
+    phone = str(body.get("phone", "")).strip()
+    if not phone:
+        return _error(400, "Missing required field: 'phone'")
+    digits = re.sub(r"\\D", "", phone)
+    if not digits.startswith("1"):
+        digits = "1" + digits
+    if len(digits) != 11:
+        return _error(400, "Phone number must be a valid US number in E.164 format")
+    e164 = "+" + digits
+
+    from functions import rate_limiter
+    if not rate_limiter.check_and_increment(
+        f"ip:{_source_ip(event)}", limit=_DEMO_CALL_IP_LIMIT,
+        window_seconds=_DEMO_CALL_RATE_LIMIT_WINDOW_SECONDS,
+    ):
+        return _error(429, "Rate limit exceeded. Please try again later.")
+    if not rate_limiter.check_and_increment(
+        f"phone:{e164}", limit=_DEMO_CALL_PHONE_LIMIT,
+        window_seconds=_DEMO_CALL_RATE_LIMIT_WINDOW_SECONDS,
+    ):
+        return _error(429, "This phone number has received too many demo calls recently.")
+
+    try:
+        response = httpx.post(
+            f"https://api.twilio.com/2010-04-01/Accounts/{account_sid}/Calls.json",
+            data={
+                "To": e164,
+                "From": from_number,
+                "Url": bridge_url + "/incoming-call",
+                "Method": "POST",
+            },
+            auth=(account_sid, auth_token),
+            timeout=15.0,
+        )
+        response.raise_for_status()
+        result = response.json()
+    except Exception as exc:  # noqa: BLE001
+        logger.error("Ida Speech Engine outbound call failed: %s", type(exc).__name__)
+        return _error(502, "Twilio could not start the Ida Speech Engine call")
+
+    return _ok({
+        "status": "dialing",
+        "call_id": result.get("sid", ""),
+        "provider": "twilio-media-streams",
+    })
 
 
 def _handle_demo_call(event: dict) -> dict:
