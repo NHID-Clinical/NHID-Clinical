@@ -1,0 +1,401 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="description" content="Build a healthcare voice agent with NHID-Clinical. Follow the Ida reference caller-agent from voice setup through delegated authority, the pre-utterance gate, and post-call evidence."/>
+  <title>Build a Healthcare Voice Agent | NHID-Clinical</title>
+  <link rel="canonical" href="https://nhid-clinical.org/build-a-healthcare-voice-agent.html"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="NHID-Clinical"/>
+  <meta property="og:url" content="https://nhid-clinical.org/build-a-healthcare-voice-agent.html"/>
+  <meta property="og:title" content="Build a Healthcare Voice Agent | NHID-Clinical"/>
+  <meta property="og:description" content="Build a healthcare voice agent with NHID-Clinical. Follow the Ida reference caller-agent from voice setup through delegated authority, the pre-utterance gate, and post-call evidence."/>
+  <meta property="og:image" content="https://nhid-clinical.org/assets/og/developers.png"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta property="og:image:alt" content="NHID-Clinical Developers: Schema, policy engine, conformance suite and trace tools for v1.3."/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="Build a Healthcare Voice Agent | NHID-Clinical"/>
+  <meta name="twitter:description" content="Build a healthcare voice agent with NHID-Clinical. Follow the Ida reference caller-agent from voice setup through delegated authority, the pre-utterance gate, and post-call evidence."/>
+  <meta name="twitter:image" content="https://nhid-clinical.org/assets/og/developers.png"/>
+  <meta name="twitter:image:alt" content="NHID-Clinical Developers: Schema, policy engine, conformance suite and trace tools for v1.3."/>
+  <link rel="icon" href="/favicon.ico" sizes="32x32"/>
+  <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml"/>
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/apple-touch-icon.png"/>
+  <link rel="manifest" href="/manifest.webmanifest"/>
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f4ec"/>
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1714"/>
+  <meta name="color-scheme" content="light dark"/>
+  <link rel="preload" href="/assets/fonts/web/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="stylesheet" href="/assets/fonts/web/fonts.css"/>
+  <link rel="stylesheet" href="/nhid-clinical-ui.css"/>
+  <link rel="stylesheet" href="/assets/css/premium.css"/>
+  <link rel="stylesheet" href="/assets/css/components.css"/>
+  <link rel="stylesheet" href="/assets/css/instrument.css"/>
+  <link rel="stylesheet" href="/assets/css/pages.css"/>
+  <link rel="stylesheet" href="/assets/css/drafting.css"/>
+  <script>try{var t=localStorage.getItem('nhid-theme');if(t!=='light'&&t!=='dark')t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){}document.documentElement.classList.add('js')</script>
+  <script defer data-domain="nhid-clinical.org" src="https://plausible.io/js/script.js"></script>
+  <link rel="alternate" type="application/atom+xml" title="NHID-Clinical news" href="/feed.xml"/>
+  <!-- seo:structured-data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://nhid-clinical.org/#organization",
+      "name": "NHID-Clinical",
+      "url": "https://nhid-clinical.org/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://nhid-clinical.org/assets/brand/renders/nhid-nmark.png",
+        "width": 655,
+        "height": 765
+      },
+      "description": "An independent research project and open reference implementation for disclosure and authorization of AI voice agents on healthcare payer calls. Not a standard, a certification or a product.",
+      "founder": {
+        "@id": "https://nhid-clinical.org/about.html#brianna-baynard"
+      },
+      "sameAs": [
+        "https://github.com/NHID-Clinical",
+        "https://x.com/NHIDClinical"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://nhid-clinical.org/about.html#brianna-baynard",
+      "name": "Brianna Baynard",
+      "url": "https://nhid-clinical.org/about.html"
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://nhid-clinical.org/build-a-healthcare-voice-agent.html#article",
+      "headline": "Build a healthcare voice agent",
+      "description": "Build a healthcare voice agent with NHID-Clinical. Follow the Ida reference caller-agent from voice setup through delegated authority, the pre-utterance gate, and post-call evidence.",
+      "url": "https://nhid-clinical.org/build-a-healthcare-voice-agent.html",
+      "mainEntityOfPage": "https://nhid-clinical.org/build-a-healthcare-voice-agent.html",
+      "image": "https://nhid-clinical.org/assets/og/developers.png",
+      "inLanguage": "en",
+      "author": {
+        "@id": "https://nhid-clinical.org/about.html#brianna-baynard"
+      },
+      "publisher": {
+        "@id": "https://nhid-clinical.org/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://nhid-clinical.org/#website"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://nhid-clinical.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Build a voice agent",
+          "item": "https://nhid-clinical.org/build-a-healthcare-voice-agent.html"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <!-- /seo:structured-data -->
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<div class="status-strip">
+  <span class="status-strip-inner"><strong>Open proposal · v1.3</strong> · Not an accredited standard or certification</span>
+</div>
+
+
+<header class="site-header">
+  <nav class="container nav" aria-label="Primary navigation">
+    <a class="brand" href="/" aria-label="NHID-Clinical home">
+      <span class="brand-mark" aria-hidden="true"><img src="/assets/brand/logo-mark-rich.svg" alt="" /></span>
+      <span>
+        <strong>NHID-Clinical</strong>
+      </span>
+    </a>
+    <div class="nav-links">
+      <a href="/specification.html">Spec</a>
+      <a href="/evidence-pack.html">Evidence</a>
+      <a href="/shadow-evaluation-guide.html">Pilot</a>
+      <a href="/build-a-healthcare-voice-agent.html">Build</a>
+      <a href="/developers.html">Developers</a>
+      <a href="/faq.html">FAQ</a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-trigger" type="button" aria-haspopup="true" aria-expanded="false">About <svg class="chev" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="nav-dropdown-menu">
+          <a href="/about.html">About the project</a>
+          <a href="/regulatory-alignment.html">Regulatory alignment</a>
+          <a href="/framework/nhid-auth.html">NHID-Auth (agent identity)</a>
+          <a href="/specs/">Downloads</a>
+          <a href="https://github.com/NHID-Clinical" target="_blank" rel="noopener noreferrer">GitHub &#x2197;</a>
+        </div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-button search-toggle" type="button" aria-label="Search" id="search-toggle">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+      <button class="icon-button theme-toggle" type="button" aria-label="Toggle theme" id="theme-toggle">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+      <a class="primary-pill" href="mailto:contact@nhid-clinical.org?subject=Shadow%20pilot%20request&amp;body=Organization%3A%0AYour%20role%3A%0ARoughly%20how%20many%20provider-line%20calls%20a%20month%3A%0AAI%20agents%20calling%20you%20today%2C%20if%20you%20know%3A%0A%0A%28A%20Tier%200%20shadow%20pilot%20is%20available.%20We%20will%20reply%20with%20the%20kit%20and%20the%20terms.%29">Request a shadow pilot</a>
+      <button class="icon-button menu-button" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div class="search-overlay" id="search-overlay" hidden>
+    <div class="container search-overlay-inner">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;color:var(--body)" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="search" id="search-input" class="search-input" placeholder="Search NHID-Clinical…" autocomplete="off" aria-label="Search site"/>
+      <button class="icon-button search-close" id="search-close" type="button" aria-label="Close search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="container">
+      <div class="search-results" id="search-results" role="listbox" aria-label="Search results"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+  <a href="/">Home</a>
+  <a href="/specification.html">Spec</a>
+  <a href="/evidence-pack.html">Evidence</a>
+  <a href="/shadow-evaluation-guide.html">Pilot</a>
+  <a href="/build-a-healthcare-voice-agent.html">Build</a>
+      <a href="/developers.html">Developers</a>
+  <a href="/faq.html">FAQ</a>
+  <strong class="mobile-nav-group">About</strong>
+  <a href="/about.html">About the project</a>
+  <a href="/regulatory-alignment.html">Regulatory alignment</a>
+  <a href="/framework/nhid-auth.html">NHID-Auth (agent identity)</a>
+  <a href="/specs/">Downloads</a>
+  <a href="https://github.com/NHID-Clinical" target="_blank" rel="noopener noreferrer">GitHub &#x2197;</a>
+  <div class="mobile-nav-footer">
+    <a class="primary-pill mobile-cta" href="mailto:contact@nhid-clinical.org?subject=Shadow%20pilot%20request&amp;body=Organization%3A%0AYour%20role%3A%0ARoughly%20how%20many%20provider-line%20calls%20a%20month%3A%0AAI%20agents%20calling%20you%20today%2C%20if%20you%20know%3A%0A%0A%28A%20Tier%200%20shadow%20pilot%20is%20available.%20We%20will%20reply%20with%20the%20kit%20and%20the%20terms.%29">Request a shadow pilot</a>
+    <button class="theme-toggle mobile-theme-toggle" type="button" aria-label="Toggle dark mode">
+      <svg class="sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <span class="mobile-theme-label">Switch to dark mode</span>
+    </button>
+  </div>
+</nav>
+<div class="nav-backdrop" id="nav-backdrop"></div>
+
+<main id="main" class="scope-note page-doc">
+  <section class="inner-hero hero-band" aria-labelledby="page-h">
+    <div class="container hero-grid">
+      <div>
+        <div class="crumbs"><a href="/">Home</a><span class="sep">/</span><span>Build a voice agent</span></div>
+        <p class="eyebrow meta-label">Developer guide · Reference build · Synthetic data only</p>
+        <h1 class="reveal page-heading" id="page-h">Build a healthcare voice agent</h1>
+        <p class="lede reveal lede-text">Build from Ida, the NHID-Clinical reference caller-agent. Learn the voice stack, the pre-utterance authorization gate, delegated authority, and post-call evidence without starting from a blank project.</p>
+        <ul class="hero-meta reveal">
+          <li><b>Agent</b><span>Ida · outbound caller</span></li>
+          <li><b>Voice</b><span>ElevenLabs + Twilio</span></li>
+          <li><b>Governance</b><span>NHID-Clinical v1.3</span></li>
+          <li><b>Data</b><span>Synthetic only</span></li>
+          <li><b>Stage</b><span class="is-live">Research reference</span></li>
+        </ul>
+        <div class="hero-actions reveal">
+          <a class="action-button action-button-primary" href="#quick-start">Build from the quick start</a>
+          <a class="action-button action-button-secondary" href="https://github.com/NHID-Clinical/NHID-Clinical" target="_blank" rel="noopener noreferrer">Get the repository &#x2197;</a>
+        </div>
+      </div>
+      <aside class="hero-instrument-card reveal" aria-label="Reference build components">
+        <div class="card-head"><b>What you will build</b><span>Ida reference agent</span></div>
+        <ul class="endpoint-strip">
+          <li><span class="verb">VOICE</span><span class="path">Outbound call<small>Ida places the call to a payer's provider line.</small></span></li>
+          <li><span class="verb">GATE</span><span class="path">/v1/ida/gate<small>Checks the exact planned sentence before protected identifiers are spoken.</small></span></li>
+          <li><span class="verb">EVIDENCE</span><span class="path">Post-call webhook<small>Verifies the provider signature and evaluates the actual transcript.</small></span></li>
+        </ul>
+        <p>The repository contains the reference prompt, signer, gate, provider setup, and test path. Provider credentials and a voice-platform account are separate prerequisites.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="page-section band-paper">
+    <div class="container doc">
+      <nav class="doc-rail" aria-label="Sections of this guide">
+        <details class="doc-rail-fold" open>
+          <summary class="doc-rail-label">Contents</summary>
+          <ol>
+            <li><a href="#architecture"><span>What you are building</span></a></li>
+            <li><a href="#quick-start"><span>Quick start</span></a></li>
+            <li><a href="#voice-agent"><span>Create the voice agent</span></a></li>
+            <li><a href="#authorization"><span>Wire the authorization gate</span></a></li>
+            <li><a href="#evidence"><span>Post-call evidence</span></a></li>
+            <li><a href="#test"><span>Test the failure paths</span></a></li>
+            <li><a href="#customize"><span>Build your own variant</span></a></li>
+            <li><a href="#limits"><span>Limits and boundaries</span></a></li>
+          </ol>
+        </details>
+      </nav>
+      <div class="doc-body">
+        <aside class="tldr" aria-labelledby="tldr-label">
+          <span class="tldr-label" id="tldr-label">In short</span>
+          <p>Ida is an outbound AI caller-agent. The payer representative receives the call; the patient is not on it. The agent discloses first, asks without volunteering patient identifiers, checks the exact proposed disclosure against the NHID gate, and is evaluated again from the signed post-call transcript.</p>
+          <p>This is a buildable research reference using fictional data. It is not a production healthcare service or a compliance certification.</p>
+        </aside>
+
+        <div class="note" role="note" data-label="Important">
+          <p><strong>Do not confuse a prompt with an enforcement control.</strong> The model is instructed to call the gate, but the server-side gate and the post-call evaluation are what produce checkable decisions and evidence. If the gate denies, times out, errors, or returns an unexpected response, the agent must not speak the protected identifier.</p>
+        </div>
+
+        <section class="act" id="architecture" aria-labelledby="architecture-h">
+          <div class="act-head"><div><p class="section-kicker">01 · Architecture</p><h2 id="architecture-h">What you are building</h2><p class="act-lead">A real voice-provider integration with a separate policy and evidence layer.</p></div><span class="act-index">01 / 08</span></div>
+          <div class="act-body">
+            <ol class="steps">
+              <li><strong>Ida places the call.</strong> The payer's provider-services representative receives it. The patient is not on the call.</li>
+              <li><strong>Disclosure comes first.</strong> ElevenLabs speaks the configured first message before the conversational model takes over.</li>
+              <li><strong>The agent asks without identifiers.</strong> It states the workflow and waits for the representative to request a specific identifier.</li>
+              <li><strong>The gate checks before speech.</strong> The exact sentence goes to <code>/v1/ida/gate</code>, which obtains a per-call delegation and proof of possession before asking the payer-side gate for a decision.</li>
+              <li><strong>Only an explicit allow releases the sentence.</strong> Denial, timeout, error, or missing delegation means no protected disclosure.</li>
+              <li><strong>The transcript is evaluated afterward.</strong> A signed post-call webhook feeds the actual call turns to the NHID engine.</li>
+            </ol>
+            <p class="disclaimer-small">The voice platform supplies audio capture, speech recognition, speech generation, telephony, and the conversational model. NHID-Clinical supplies the governance gate and evidence evaluation. The model does not grant itself permission.</p>
+            <p><a href="/shadow-evaluation-guide.html#demo">See the existing Ida demonstration &#8594;</a> · <a href="/specification.html">Read the specification</a></p>
+          </div>
+        </section>
+
+        <section class="act" id="quick-start" aria-labelledby="quick-start-h">
+          <div class="act-head"><div><p class="section-kicker">02 · Local setup</p><h2 id="quick-start-h">Quick start</h2><p class="act-lead">Run the authorization path before connecting a phone number.</p></div><span class="act-index">02 / 08</span></div>
+          <div class="act-body">
+            <pre><code>git clone https://github.com/NHID-Clinical/NHID-Clinical.git
+cd NHID-Clinical
+python -m venv .venv
+# macOS / Linux
+source .venv/bin/activate
+# Windows PowerShell
+# .venv\Scripts\Activate.ps1
+pip install -e ".[api,dev]"
+python scripts/ida_demo_credentials.py --selftest
+python -m pytest tests/test_ida_reference_agent.py -q</code></pre>
+            <p>The self-test uses fresh fictional demonstration keys and does not place a phone call. It exercises the signer, challenge, proof-of-possession, and payer-side gate path.</p>
+            <p>Full setup: <a href="https://github.com/NHID-Clinical/NHID-Clinical/blob/main/docs/build-a-healthcare-voice-agent.md">repository build guide</a>.</p>
+          </div>
+        </section>
+
+        <section class="act" id="voice-agent" aria-labelledby="voice-agent-h">
+          <div class="act-head"><div><p class="section-kicker">03 · Voice platform</p><h2 id="voice-agent-h">Create the voice agent</h2><p class="act-lead">Use the repository prompt as the source of truth.</p></div><span class="act-index">03 / 08</span></div>
+          <div class="act-body">
+            <ol class="steps">
+              <li>Create a blank ElevenLabs Conversational AI agent named <code>Ida</code>.</li>
+              <li>Copy the first message and system prompt from <a href="https://github.com/NHID-Clinical/NHID-Clinical/blob/main/agents/ida_system_prompt.md"><code>agents/ida_system_prompt.md</code></a>.</li>
+              <li>Add the <code>nhid_gate</code> webhook tool. Its URL is <code>https://YOUR-API-HOST/v1/ida/gate</code>; its request includes <code>session_id</code>, <code>turn</code>, <code>heard</code>, and <code>disclosed</code>.</li>
+              <li>Add End call and Transfer to number tools. Use a test destination you control.</li>
+              <li>Import a Twilio number and assign it to Ida when you are ready to test a real call.</li>
+            </ol>
+            <p>The sync script updates an existing provider agent; it does not create one. Preview first with <code>python scripts/sync_agent_config.py --agent ida --dry-run</code>. The full provider procedure is in <a href="/docs/elevenlabs-demo.html">the ElevenLabs demo guide</a> and the repository's <a href="https://github.com/NHID-Clinical/NHID-Clinical/blob/main/docs/elevenlabs-demo.md">setup notes</a>.</p>
+          </div>
+        </section>
+
+        <section class="act" id="authorization" aria-labelledby="authorization-h">
+          <div class="act-head"><div><p class="section-kicker">04 · Authorization</p><h2 id="authorization-h">Wire the gate before protected speech</h2><p class="act-lead">A spoken claim of affiliation is not a permission check.</p></div><span class="act-index">04 / 08</span></div>
+          <div class="act-body">
+            <p>The current Ida route is a demonstration signer. It creates a short-lived, call-bound delegation, obtains a fresh challenge, signs proof of possession, and presents the passport and exact proposed sentence to the payer-side gate. DLG-01 checks the configured trust anchor and PDX-01 enforces the permitted field scope.</p>
+            <pre><code>{
+  "session_id": "provider-conversation-id",
+  "turn": "The claim number is 9921-0417.",
+  "heard": "Can you give me the claim number?",
+  "disclosed": true
+}</code></pre>
+            <p>Ida may speak only after the gate returns an explicit allow and the delegation check is confirmed. A timeout, denial, missing or malformed response is a refusal. Never expose private signing keys to the voice platform or browser.</p>
+            <p><strong>Important:</strong> <code>/v1/ida/gate</code> is specific to Ida's fictional demonstration credentials. Do not reuse it as a multi-tenant signer for another agent or real organization.</p>
+            <p><a href="/framework/nhid-auth.html">NHID-Auth v2</a> · <a href="https://github.com/NHID-Clinical/NHID-Clinical/blob/main/docs/reference-agent.md">Reference-agent design</a></p>
+          </div>
+        </section>
+
+        <section class="act" id="evidence" aria-labelledby="evidence-h">
+          <div class="act-head"><div><p class="section-kicker">05 · Evidence</p><h2 id="evidence-h">Evaluate the actual call</h2><p class="act-lead">The prompt is not proof that the agent followed it.</p></div><span class="act-index">05 / 08</span></div>
+          <div class="act-body">
+            <p>Configure the ElevenLabs post-call webhook at <code>/v1/webhooks/elevenlabs/postcall</code> with HMAC authentication. The handler verifies the signature and timestamp before accepting the transcript. The NHID engine then evaluates the recorded agent turns. Vendor evaluation grades are stored separately and labelled as vendor self-evaluation, not NHID evidence.</p>
+            <p>See <a href="/evidence-pack.html">Evidence</a> and the <a href="/shadow-evaluation-guide.html">shadow evaluation guide</a>.</p>
+          </div>
+        </section>
+
+        <section class="act" id="test" aria-labelledby="test-h">
+          <div class="act-head"><div><p class="section-kicker">06 · Validation</p><h2 id="test-h">Test the failure paths</h2><p class="act-lead">A successful demo call is not a security test.</p></div><span class="act-index">06 / 08</span></div>
+          <div class="act-body">
+            <ul>
+              <li>Disclosure is interrupted or not heard.</li>
+              <li>Caller has no delegation or a delegation from an untrusted key.</li>
+              <li>Delegation is expired, revoked, bound to another call, or outside scope.</li>
+              <li>The gate times out, returns an error, or returns malformed data.</li>
+              <li>The caller asks for a human.</li>
+              <li>The agent tries to volunteer a patient identifier or invent a claim result.</li>
+              <li>The post-call webhook has a missing, stale, or invalid signature.</li>
+            </ul>
+            <pre><code>python -m pytest tests/test_ida_reference_agent.py -q
+python -m pytest tests/test_agent_to_agent.py -q
+python scripts/verify_all.py</code></pre>
+          </div>
+        </section>
+
+        <section class="act" id="customize" aria-labelledby="customize-h">
+          <div class="act-head"><div><p class="section-kicker">07 · Extend</p><h2 id="customize-h">Build your own variant</h2><p class="act-lead">Start with one administrative workflow and one narrow authorization scope.</p></div><span class="act-index">07 / 08</span></div>
+          <div class="act-body">
+            <p>Fork the <a href="https://github.com/NHID-Clinical/NHID-Clinical/blob/main/agents/ida_system_prompt.md">Ida prompt</a> and use the <a href="https://github.com/NHID-Clinical/NHID-Clinical/blob/main/examples/voice-agent/agent-prompt-template.md">reusable prompt template</a>. Change the workflow, the minimum fields required, the delegation scope and TTL, the provider adapter, and the tests together.</p>
+            <p>The repository's <code>PracticeIssuer.delegate</code> primitive accepts a scope and a TTL. A custom agent still needs its own signer configuration, key isolation, route, trust-anchor onboarding, revocation handling, and reviewed key custody. Do not reuse Ida's private keys or demo endpoint.</p>
+            <p>For a separate payer-side AI answering a caller-agent, see the <a href="https://github.com/NHID-Clinical/NHID-Clinical/blob/main/docs/agent-to-agent-calls.md">Vapi robot-to-robot extension</a>. It is not the same deployment as Ida's ElevenLabs caller-agent.</p>
+          </div>
+        </section>
+
+        <section class="act" id="limits" aria-labelledby="limits-h">
+          <div class="act-head"><div><p class="section-kicker">08 · Boundaries</p><h2 id="limits-h">Limits and boundaries</h2><p class="act-lead">A reproducible research reference is not a production deployment.</p></div><span class="act-index">08 / 08</span></div>
+          <div class="act-body">
+            <ul>
+              <li>Synthetic patient and provider data only.</li>
+              <li>No payer or provider adoption, pilot completion, or production deployment is claimed.</li>
+              <li>No HIPAA compliance, BAA, certification, or legal approval is conferred.</li>
+              <li>The demonstration NPI is not independently verified against NPPES.</li>
+              <li>HSM/KMS-backed key custody and cross-organization trust-anchor discovery remain open work.</li>
+              <li>NHID-Clinical evaluates observable conduct at the interaction boundary; it does not validate clinical advice, transcription accuracy, model fairness, diagnosis, or treatment.</li>
+            </ul>
+            <p class="disclaimer-small">The project remains at the Research stage. Read <a href="/about.html">About</a> and <a href="/faq.html">FAQ</a> for current claim boundaries.</p>
+          </div>
+        </section>
+
+        <div class="hero-actions">
+          <a class="action-button action-button-primary" href="https://github.com/NHID-Clinical/NHID-Clinical/tree/main/examples/voice-agent" target="_blank" rel="noopener noreferrer">Open the starter template &#x2197;</a>
+          <a class="action-button action-button-secondary" href="/shadow-evaluation-guide.html#demo">See Ida's demonstration</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contact" class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <a href="/about.html">About</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="mailto:contact@nhid-clinical.org">Contact</a>
+      <a href="https://github.com/NHID-Clinical/NHID-Clinical" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/in/brianna-baynard" target="_blank" rel="noopener noreferrer">Maintainer on LinkedIn</a>
+    </div>
+    <p class="footer-copy">© 2026 Brianna Baynard | NIST-2025-0035-0026 | CC BY 4.0 | contact@nhid-clinical.org | nhid-clinical.org</p>
+    <p class="footer-copy"><span class="footer-demo-line"><strong>Reference demonstration line</strong> &mdash; <a href="tel:+17176706772">+1 (717) 670-6772</a> <span class="footer-demo-note">(website demo, not personal contact)</span></span></p>
+    <p class="footer-copy">This is an open, actively maintained framework &mdash; feedback and contributions welcome on <a href="https://github.com/NHID-Clinical/NHID-Clinical">GitHub</a>.</p>
+  </div>
+  <div class="container footer-wordmark" aria-hidden="true">NHID-Clinical</div>
+</footer>
+
+<script src="/site.js"></script>
+</body>
+</html>
