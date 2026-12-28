@@ -104,8 +104,8 @@
       {
         "name": "Conformance suite",
         "measures": "The repository's automated tests, including the conformance cases",
-        "size": "2706 tests",
-        "result": "2706/2706 passing, 0 skipped, 0 xfailed",
+        "size": "2723 tests",
+        "result": "2723/2723 passing, 0 skipped, 0 xfailed",
         "rate": 100.0,
         "source": "tests/",
         "command": "python -m pytest tests/ -q"
