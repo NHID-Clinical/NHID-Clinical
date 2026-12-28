@@ -17,6 +17,7 @@ import { NHIDComplianceLogger } from './telemetry/NHIDComplianceLogger.js';
 export { ComplianceStateMachine } from './state/ComplianceStateMachine.js';
 export { DisclosureHandler } from './media/DisclosureHandler.js';
 export { MediaPipelineHandler, NoopMediaPipelineHandler } from './media/MediaPipelineHandler.js';
+export { UtteranceGatedMediaPipelineHandler } from './media/UtteranceGatedMediaPipeline.js';
 export { CallerRegistry } from './identity/CallerRegistry.js';
 export { RemoteCallerVerifier } from './identity/RemoteCallerVerifier.js';
 export { PHIGateway } from './telemetry/PHIGateway.js';
