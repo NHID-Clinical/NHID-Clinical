@@ -68,6 +68,9 @@ async def test_model_response_is_gated_after_twilio_pre_stream_disclosure():
     assert session.responses == ["The claim is pending."]
     assert gate_calls[0]["disclosed"] is True
     assert gate_calls[0]["turn"] == session.responses[0]
+    assert brain.audio_is_authorized(session.conversation_id) is True
+    brain.clear_authorized_audio(session.conversation_id)
+    assert brain.audio_is_authorized(session.conversation_id) is False
 
 
 @pytest.mark.asyncio
@@ -92,6 +95,7 @@ async def test_denied_candidate_never_reaches_elevenlabs_tts():
 
     assert generated
     assert session.responses == []
+    assert brain.audio_is_authorized(session.conversation_id) is False
 
 
 @pytest.mark.asyncio
