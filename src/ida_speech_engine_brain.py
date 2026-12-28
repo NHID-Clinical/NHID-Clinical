@@ -40,11 +40,12 @@ class IdaSpeechEngineBrain:
     async def on_init(self, conversation_id: str, session: Any) -> None:
         """Send the fixed disclosure through the same gate as every other line."""
         conversation_id = str(conversation_id)
-        self._turns[conversation_id] = 0
+        turn_index = self._turns.get(conversation_id, -1) + 1
+        self._turns[conversation_id] = turn_index
         result = await self.output_gate.speak(
             session=session,
             session_id=conversation_id,
-            turn_id="0",
+            turn_id=str(turn_index),
             utterance=self.first_message,
             heard="",
             disclosed=False,
@@ -103,7 +104,7 @@ class IdaSpeechEngineBrain:
                            conversation_id)
             return
 
-        turn_id = str(self._turns.get(conversation_id, 0) + 1)
+        turn_id = str(self._turns.get(conversation_id, -1) + 1)
         result = await self.output_gate.speak(
             session=session,
             session_id=conversation_id,
