@@ -12,7 +12,7 @@ Twilio's bidirectional Media Streams use `<Connect><Stream>`: our application re
 
 ## Required call path
 
-The fixed AI disclosure is deliberately played by Twilio before the media stream is opened. The Speech Engine brain is initialized only after that TwiML step completes. The disclosure contains no patient information and does not need an NHID release token.
+The fixed AI disclosure is deliberately played by Twilio before the media stream is opened. The Speech Engine brain is initialized only after that TwiML step completes. The disclosure contains no patient information and does not need an NHID release token. Because Twilio speaks it before the ElevenLabs conversation starts, it is not part of the Speech Engine transcript. The bridge emits a structured `ida_disclosure_completed` event with the Twilio Call SID, ElevenLabs conversation ID, exact disclosure text, transport, and timestamp to its service logs. This is not yet a durable unified post-call audit record; log shipping and retention must be configured, and the event does not prove the human understood the disclosure.
 
 ```text
 Outbound Twilio call
