@@ -689,7 +689,7 @@
       "must_contain": {
         "README.md": [
           "Build a healthcare voice agent",
-          "examples/voice-agent/agent-prompt-template.md"
+          "docs/elevenlabs-demo.md"
         ],
         "index.html": [
           "Build a healthcare voice agent"
@@ -699,14 +699,10 @@
           "/v1/ida/gate",
           "synthetic data only"
         ],
-        "docs/build-a-healthcare-voice-agent.md": [
-          "/v1/ida/gate",
+        "docs/elevenlabs-demo.md": [
+          "Build a healthcare voice agent",
           "synthetic data only",
-          "post-call"
-        ],
-        "examples/voice-agent/agent-prompt-template.md": [
-          "nhid_gate",
-          "synthetic data only"
+          "nhid_gate"
         ]
       }
     }
