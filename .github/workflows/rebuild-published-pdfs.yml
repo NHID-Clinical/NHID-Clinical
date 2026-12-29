@@ -49,6 +49,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Published PDFs are already current."
           else
-            git commit -m "Regenerate published PDFs from current sources [skip ci]"
+            git commit -m "Regenerate published PDFs from current sources"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
