@@ -766,7 +766,7 @@ produce a number that describes nothing.
 
 | Body | Population | Question it answers |
 |---|---|---|
-| **Conformance suite** | 2723 tests | Does the implementation behave as specified? |
+| **Conformance suite** | 2728 tests | Does the implementation behave as specified? |
 | **Fabricate Battle-Test Corpus** | 550 real conversations, 127 compliant | Does it detect violations in real-world phrasing? |
 | **Governance Evaluation Corpus** | 25 scenarios, 55 turns | Does it detect labelled governance conditions? |
 | **Adversarial corpus** | 40 hostile scenarios | Does it survive deliberate evasion? |
@@ -796,9 +796,9 @@ detection rate and not an accuracy figure.
 
 | | |
 |---|---|
-| **Collected** | 2723 |
-| **Executed** | 2723 |
-| **Passed** | 2723 |
+| **Collected** | 2728 |
+| **Executed** | 2728 |
+| **Passed** | 2728 |
 | **Failed / skipped / xfailed / xpassed** | 0 / 0 / 0 / 0 |
 | **Verified** | fresh clone at `e68a65d`, fresh virtualenv, `requirements.txt` only, live API |
 
