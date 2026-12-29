@@ -33,9 +33,16 @@ and the patient is not on the call.
    collection) are stored beside the engine's result and labelled "vendor
    self-evaluation (ElevenLabs), not NHID evidence". The engine never reads them.
 
-The prompt is an instruction to the model, not a guarantee. Step 3 is what shows
-whether the call followed it.
+The native ElevenLabs Conversational AI setup documented below is a **legacy cooperative-agent demo**, not a hard audio boundary. A model tool call cannot guarantee that no audio has already started.
 
+The repository now contains a separate controlled path: **ElevenLabs Speech Engine + a custom server-side brain + Twilio bidirectional Media Streams**. The new brain generates candidate text, passes it through `IdaSpeechOutputGate`, redeems the exact one-use release, and only then sends text to ElevenLabs for TTS. Twilio plays the fixed AI disclosure before opening the stream, and all subsequent audio travels through the controlled bridge.
+
+- Bridge: `scripts/ida_twilio_speech_bridge.py`
+- Brain and text gate: `src/ida_speech_engine_brain.py` and `src/ida_speech_output_gate.py`
+- New outbound route: `POST /v1/ida/speech-engine/call`
+- Full setup and deployment requirements: [Ida Speech Engine output boundary](ida-speech-engine-output-boundary.md)
+
+**Do not use the native ElevenLabs phone-number-to-agent routing for a call that is supposed to have the hard output boundary.** The old `POST /v1/demo/call` route remains available for the legacy demo and does not have this protection. Do not switch the public website to the new route until the Speech Engine resource, bridge service, Twilio number, and end-to-end denial tests are configured and verified.
 ## Setup
 
 Three parts, in this order, because the first produces the values the deploy needs.
@@ -110,23 +117,43 @@ in-process with fresh keys.
 `/v1/demo/call` checks its configuration before the CAPTCHA or the rate limiter,
 so an unconfigured service costs nothing and makes no network call.
 
-### Part C — the gate tool (after the deploy)
+### Part C — gate and release tools (after the deploy)
 
-**Tools → Add tool → Webhook**:
+Configure both webhook tools. Do not skip the second tool.
+
+**Tool 1 — nhid_gate**
 
 | Field | Value |
 | :-- | :-- |
 | Name | `nhid_gate` |
 | Method | `POST` |
 | URL | `https://gfvq4swdtf.execute-api.us-east-1.amazonaws.com/prod/v1/ida/gate` |
-| Timeout | 5 seconds (a slow or failed check counts as "no") |
+| Timeout | 5 seconds |
 | `session_id` | dynamic variable `system__conversation_id` |
-| `turn` (string, required) | the exact sentence the agent is about to say |
-| `heard` (string) | what the representative just said |
-| `disclosed` (boolean, required) | true if the representative has heard and acknowledged that the caller is an AI |
+| `turn` | exact sentence Ida proposes to say |
+| `heard` | what the representative just said |
+| `disclosed` | whether AI disclosure was heard |
 
-The route takes the same keys as a query string or a JSON body, and `disclosed`
-accepts a JSON boolean or the strings `true`/`false`.
+**Tool 2 — nhid_release**
+
+| Field | Value |
+| :-- | :-- |
+| Name | `nhid_release` |
+| Method | `POST` |
+| URL | `https://gfvq4swdtf.execute-api.us-east-1.amazonaws.com/prod/v1/ida/release` |
+| Timeout | 3 seconds |
+| `release_token` | exact token returned by nhid_gate |
+| `session_id` | same dynamic conversation ID |
+| `turn_id` | `turn_index` returned by nhid_gate |
+| `utterance` | exact same sentence submitted to nhid_gate |
+
+The release service stores only SHA-256 hashes of the random token and exact
+utterance, plus the call, turn, and 15-second expiry. It does not persist the
+utterance text in the release table.
+A conditional delete returns the sentence once; replay, mutation, expiry, or
+wrong call/turn fails closed. The SAM template provisions the table and grants
+the Lambda function access. Local tests use the in-process reference authority.
+
 
 ## The post-call webhook
 

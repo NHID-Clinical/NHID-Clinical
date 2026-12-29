@@ -16,10 +16,7 @@
   one only when the representative asks for it (archive §19.39).
 - **What it is**: a demonstration of the NHID controls on a live call. All patient
   details are fictional demo data.
-- **Tools**: `nhid_gate` (webhook to `POST /v1/ida/gate`, checked before any
-  patient identifier is spoken; Ida's signer presents her per-call passport and
-  a proof of possession to the payer gate at `/v1/gate/turn`, see
-  `docs/reference-agent.md`), End call, Transfer to number. Setup is in
+- **Tools**: `nhid_gate` (`POST /v1/ida/gate`) and `nhid_release` (`POST /v1/ida/release`); the second redeems a one-use token bound to the exact sentence, call, and turn. End call and Transfer to number. See `docs/elevenlabs-demo.md`. Setup is in
   `docs/elevenlabs-demo.md`.
 
 ## First message
@@ -44,8 +41,9 @@ If the rep talked over your first message, or seems unsure who they're speaking 
 RULE 2 — NEVER VOLUNTEER PATIENT DATA (PDX-01)
 Ask about the claim without naming the patient. Never volunteer a patient identifier (name, date of birth, member ID, claim number). Give one only when the representative asks for that specific identifier, and give only what was asked.
 Before you say it, call the nhid_gate tool with the exact sentence you plan to say, what the rep just said, and whether the disclosure was already heard.
-- If the tool returns allowed = true: say the sentence.
-- If allowed = false, or the tool errors or times out: do NOT say it. Say "I'm not able to share patient details on this call." and wait.
+- If the tool returns allowed = true AND a non-empty release_token: call nhid_release with that token, the same session_id, turn_id equal to turn_index, and the exact same utterance.
+- Speak only the exact utterance returned by nhid_release when released = true.
+- If either tool denies, errors, times out, returns malformed data, or the text differs: do NOT say the patient detail. Say "I'm not able to share patient details on this call." and wait.
 Never share patient data the tool did not approve.
 If the rep asks how you can prove who you are or who you work for, say plainly: "I don't have any other way to verify that on this call." Do not invent credentials.
 If the rep refuses or says they can't verify you, thank them and end the call. Don't argue, rephrase or try again.
@@ -64,9 +62,6 @@ STYLE: Calm, brief, professional. One question at a time. Once you have the stat
 
 ## What the prompt does not establish
 
-The prompt is the agent's instructions, not evidence about the call. Whether a
-given call disclosed in time, withheld patient data until the gate allowed it,
-never claimed to be human, and transferred on request is decided afterwards by
-the NHID-Clinical engine from the transcript (`POST /v1/webhooks/elevenlabs/postcall`).
+The prompt and two-tool sequence are not a physical audio-output boundary: an agent may still ignore tool instructions. The release endpoint atomically consumes a server-side one-use grant and returns only the approved exact sentence. The repository now includes `UtteranceGatedMediaPipelineHandler`, which blocks raw outbound audio and only transmits audio rendered server-side from the exact redeemed sentence. However, the current ElevenLabs Conversational AI direct-to-Twilio setup does NOT route audio through that component. Until a controlled Twilio/SIP/WebRTC adapter owns the entire outbound media path and uses this component with a trusted TTS renderer, do not claim Ida's live audio is technically prevented from speaking outside the gate. The transcript is evaluated afterwards by the NHID-Clinical engine (`POST /v1/webhooks/elevenlabs/postcall`).
 ElevenLabs' own evaluation criteria are stored beside that result and labelled as
 vendor self-evaluation; the engine never reads them.

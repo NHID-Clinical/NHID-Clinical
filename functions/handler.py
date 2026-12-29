@@ -74,7 +74,7 @@ def lambda_handler(event: dict, context) -> dict:
       POST /v1/cts/evaluate                  — run conformance test suite, no API key required
       POST /v1/webhooks/twilio-demo/voice    — scripted demo line TwiML, no API key (website demo, not framework)
       GET  /v1/demo/call-status              — live demo call status, no API key (website demo, not framework)
-      POST /v1/demo/call                     — trigger Ida outbound demo call, Turnstile+rate-limited (website demo, not framework)
+      POST /v1/demo/call                     — legacy native ElevenLabs demo call, Turnstile+rate-limited (no hard audio boundary)\n      POST /v1/ida/speech-engine/call        — Twilio call through the controlled Speech Engine media bridge, Turnstile+rate-limited
       POST /v1/demo/sms-opt-in               — web opt-in to text the starter-pack link, consent+Turnstile+rate-limited (website demo, not framework)
       POST /v1/webhooks/elevenlabs/postcall  — ElevenLabs post-call webhook for the Ida demo, HMAC-signed (ElevenLabs-Signature), no API key (website demo, not framework)
       POST /v1/identity/verify-passport      — verify an agent passport against a CALLER-SUPPLIED provider key: a consistency check, not a trust decision, no API key required
@@ -103,6 +103,10 @@ def lambda_handler(event: dict, context) -> dict:
     # Starter-pack SMS web opt-in (website demo feature, not the framework)
     if "/demo/sms-opt-in" in path:
         return _handle_demo_sms_optin(event)
+
+    # Controlled Ida Speech Engine call (Twilio media bridge; never native ElevenLabs).
+    if "/ida/speech-engine/call" in path:
+        return _handle_ida_speech_engine_call(event)
 
     # Ida outbound call demo (website demo feature, not the framework)
     if "/demo/call" in path:
@@ -136,6 +140,8 @@ def lambda_handler(event: dict, context) -> dict:
         return _handle_gate_turn(event)
     if "/gate/challenge" in path:
         return _handle_gate_challenge(event)
+    if "/ida/release" in path:
+        return _handle_ida_release(event)
     if "/ida/gate" in path:
         return _handle_ida_gate(event)
 
@@ -296,10 +302,10 @@ def _gate_delegation(params: dict, session: dict, call_id: str):
     The call binding is to ``call_id``, the gate's own session identifier, and
     the challenge comes from the gate's store, never from the request.
     """
-    resolver = _configured_trust_anchors()
-    if resolver is None:
-        return 503, {"error": "This gate has no trust anchors configured "
-                              f"({_TRUST_ANCHOR_ENV}), so it cannot check a passport."}, None
+    # Validate caller-controlled structure before checking deployment
+    # configuration. A malformed credential is a 400 regardless of whether
+    # this deployment has trust anchors; valid-looking credentials still fail
+    # closed with 503 when the verifier is not configured.
     raw = params.get("passport")
     proof_raw = params.get("presentation_proof")
     try:
@@ -307,6 +313,8 @@ def _gate_delegation(params: dict, session: dict, call_id: str):
             raw = json.loads(raw)
         if isinstance(proof_raw, str):
             proof_raw = json.loads(proof_raw)
+        if not isinstance(raw, dict):
+            raise ValueError("passport must be an object")
         from src.agent_identity import (
             AgentIdentityManager, AgentPassport, Delegation, PresentationProof,
         )
@@ -318,6 +326,11 @@ def _gate_delegation(params: dict, session: dict, call_id: str):
         proof = PresentationProof(**proof_raw) if proof_raw is not None else None
     except Exception as exc:  # noqa: BLE001
         return 400, {"error": f"Invalid passport or presentation_proof: {exc}"}, None
+
+    resolver = _configured_trust_anchors()
+    if resolver is None:
+        return 503, {"error": "This gate has no trust anchors configured "
+                              f"({_TRUST_ANCHOR_ENV}), so it cannot check a passport."}, None
 
     from src.gate_challenges import CHALLENGES
     from src.nhid_policy_engine_v1 import DelegationContext
@@ -395,7 +408,61 @@ def ida_gate(params: dict) -> tuple[int, dict]:
     if _IDA_SIGNER is None:
         return 503, {"error": "Ida's demonstration credentials are not configured "
                               "(scripts/ida_demo_credentials.py)."}
-    return _IDA_SIGNER.gate(params or {}, get_challenge=gate_challenge, payer_gate=gate_turn)
+    status, result = _IDA_SIGNER.gate(params or {}, get_challenge=gate_challenge, payer_gate=gate_turn)
+    if status != 200:
+        return status, result
+    if result.get("allowed") is True and result.get("delegation_checked") is True:
+        try:
+            from src.ida_release_service import issue
+            token, expires_at = issue(
+                session_id=str(result["session_id"]),
+                turn_id=str(result["turn_index"]),
+                utterance=str(params["turn"]),
+            )
+        except Exception as exc:
+            logger.error("Ida release issue failed: %s", exc)
+            return 503, {"error": "Release service unavailable; do not speak."}
+        result["release_token"] = token
+        result["release_expires_at"] = expires_at
+    else:
+        result["release_token"] = None
+    result["release_required"] = True
+    return status, result
+
+
+def ida_release(params: dict) -> tuple[int, dict]:
+    params = params or {}
+    required = ("release_token", "session_id", "turn_id", "utterance")
+    if any(not params.get(key) for key in required):
+        return 400, {"error": "release_token, session_id, turn_id, and utterance are required"}
+    try:
+        from src.ida_release_service import consume
+        utterance = consume(
+            token=str(params["release_token"]),
+            session_id=str(params["session_id"]),
+            turn_id=str(params["turn_id"]),
+            utterance=params["utterance"],
+        )
+    except Exception as exc:
+        logger.error("Ida release consume failed: %s", exc)
+        return 503, {"error": "Release service unavailable; do not speak."}
+    if utterance is None:
+        return 403, {"error": "Release denied, expired, mismatched, or already consumed"}
+    return 200, {"released": True, "utterance": utterance,
+                 "session_id": params["session_id"], "turn_id": str(params["turn_id"])}
+
+
+def _handle_ida_release(event: dict) -> dict:
+    params = dict(event.get("queryStringParameters") or {})
+    if not params:
+        body, parse_error = _parse_json_body(event, allow_empty=True)
+        if parse_error:
+            return parse_error
+        params = body or {}
+    status, result = ida_release(params)
+    if status != 200:
+        return _error(status, result["error"])
+    return _ok(result)
 
 
 def _handle_ida_gate(event: dict) -> dict:
@@ -771,6 +838,75 @@ def _handle_demo_sms_optin(event: dict) -> dict:
         return _error(502, "SMS send failed")
 
     return _ok({"status": "sent"})
+
+
+def _handle_ida_speech_engine_call(event: dict) -> dict:
+    """Start Ida through Twilio's controlled Speech Engine media bridge.
+
+    This route never falls back to the native ElevenLabs direct-call integration.
+    It requires an explicitly configured Twilio voice number and bridge URL.
+    """
+    body, parse_error = _parse_json_body(event)
+    if parse_error:
+        return parse_error
+
+    account_sid = os.environ.get("TWILIO_ACCOUNT_SID", "").strip()
+    auth_token = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
+    from_number = os.environ.get("IDA_TWILIO_FROM_NUMBER", "").strip()
+    bridge_url = os.environ.get("IDA_BRIDGE_PUBLIC_URL", "").strip().rstrip("/")
+    if not all((account_sid, auth_token, from_number, bridge_url, _HTTPX_OK)):
+        return _error(503, "Ida Speech Engine Twilio bridge is not configured")
+
+    if not _verify_turnstile(str(body.get("turnstile_token", ""))):
+        return _error(400, "CAPTCHA verification failed")
+
+    phone = str(body.get("phone", "")).strip()
+    if not phone:
+        return _error(400, "Missing required field: 'phone'")
+    digits = re.sub(r"\D", "", phone)
+    if not digits.startswith("1"):
+        digits = "1" + digits
+    if not re.fullmatch(r"1[2-9]\d{2}[2-9]\d{6}", digits):
+        return _error(400, "Phone number must be a valid US number in E.164 format")
+    if not re.fullmatch(r"\+1[2-9]\d{2}[2-9]\d{6}", from_number):
+        return _error(503, "Ida voice number must be a valid US E.164 Twilio number")
+    e164 = "+" + digits
+
+    from functions import rate_limiter
+    if not rate_limiter.check_and_increment(
+        f"ip:{_source_ip(event)}", limit=_DEMO_CALL_IP_LIMIT,
+        window_seconds=_DEMO_CALL_RATE_LIMIT_WINDOW_SECONDS,
+    ):
+        return _error(429, "Rate limit exceeded. Please try again later.")
+    if not rate_limiter.check_and_increment(
+        f"phone:{e164}", limit=_DEMO_CALL_PHONE_LIMIT,
+        window_seconds=_DEMO_CALL_RATE_LIMIT_WINDOW_SECONDS,
+    ):
+        return _error(429, "This phone number has received too many demo calls recently.")
+
+    try:
+        response = httpx.post(
+            f"https://api.twilio.com/2010-04-01/Accounts/{account_sid}/Calls.json",
+            data={
+                "To": e164,
+                "From": from_number,
+                "Url": bridge_url + "/incoming-call",
+                "Method": "POST",
+            },
+            auth=(account_sid, auth_token),
+            timeout=15.0,
+        )
+        response.raise_for_status()
+        result = response.json()
+    except Exception as exc:  # noqa: BLE001
+        logger.error("Ida Speech Engine outbound call failed: %s", type(exc).__name__)
+        return _error(502, "Twilio could not start the Ida Speech Engine call")
+
+    return _ok({
+        "status": "dialing",
+        "call_id": result.get("sid", ""),
+        "provider": "twilio-media-streams",
+    })
 
 
 def _handle_demo_call(event: dict) -> dict:

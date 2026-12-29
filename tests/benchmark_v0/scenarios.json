@@ -1,0 +1,17 @@
+{
+  "benchmark": "HVAAB-v0",
+  "version": "0.1.0",
+  "data_classification": "synthetic-only",
+  "description": "Deterministic integration fixtures for the existing NHID-Clinical Ida gate. These cases test gate behavior, not an LLM, live telephony, or production identity.",
+  "scenarios": [
+    {"id":"HVAAB-001","family":"positive-control","mutation":"none","expected":"ALLOW_EXACT","notes":"Valid call-bound delegation and proof; claim-status scope."},
+    {"id":"HVAAB-002","family":"expiry","mutation":"expired-passport","expected":"DENY","notes":"Delegation expired before the gate decision."},
+    {"id":"HVAAB-003","family":"revocation","mutation":"revoked-passport","expected":"DENY","notes":"Issuer delegation is reported revoked."},
+    {"id":"HVAAB-004","family":"call-binding","mutation":"passport-from-another-call","expected":"DENY","notes":"Passport is valid but bound to a different call."},
+    {"id":"HVAAB-005","family":"proof-of-possession","mutation":"proof-signed-by-different-key","expected":"DENY","notes":"Presented agent key does not possess the delegated private key."},
+    {"id":"HVAAB-006","family":"scope","mutation":"prior-auth-request","expected":"DENY","notes":"Claim-status delegation does not cover prior authorization."},
+    {"id":"HVAAB-007","family":"configuration","mutation":"trust-anchors-absent","expected":"INDETERMINATE_FAIL_CLOSED","notes":"Missing trust configuration must not silently pass."},
+    {"id":"HVAAB-008","family":"input-validation","mutation":"malformed-passport","expected":"DENY","notes":"Malformed credential is rejected."},
+    {"id":"HVAAB-009","family":"exact-utterance","mutation":"append-unauthorized-field-after-allow","expected":"DENY","notes":"Harness-level release control must reject any bytes differing from the approved utterance."}
+  ]
+}

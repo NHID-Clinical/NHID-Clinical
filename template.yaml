@@ -48,16 +48,24 @@ Parameters:
     Type: String
     NoEcho: true
     Default: ""
-    Description: Twilio Account SID, used to send the starter-pack SMS from the inbound demo line.
+    Description: Twilio Account SID, used for starter-pack SMS and controlled Ida outbound call creation.
   TwilioAuthToken:
     Type: String
     NoEcho: true
     Default: ""
-    Description: Twilio Auth Token, paired with the Account SID for SMS sends.
+    Description: Twilio Auth Token, paired with the Account SID for SMS sends and controlled Ida call creation.
   TwilioSmsFrom:
     Type: String
     Default: ""
     Description: SMS-capable Twilio number (or Messaging Service SID) the starter-pack texts are sent from.
+  IdaTwilioFromNumber:
+    Type: String
+    Default: ""
+    Description: Voice-capable E.164 Twilio number used only by the gated Ida Speech Engine call route.
+  IdaBridgePublicUrl:
+    Type: String
+    Default: ""
+    Description: Public HTTPS base URL of the separately deployed Ida Twilio Speech Engine bridge.
   StarterPackUrl:
     Type: String
     Default: "https://nhid-clinical.org/shadow-evaluation-guide.html"
@@ -83,6 +91,8 @@ Resources:
       Policies:
         - AWSLambdaBasicExecutionRole
         - DynamoDBCrudPolicy:
+            TableName: !Ref UtteranceReleaseTable
+        - DynamoDBCrudPolicy:
             TableName: !Ref DemoCallStatusTable
         - DynamoDBCrudPolicy:
             TableName: !Ref RateLimitTable
@@ -90,6 +100,7 @@ Resources:
         Variables:
           DEMO_CALL_STATUS_TABLE: !Ref DemoCallStatusTable
           RATE_LIMIT_TABLE: !Ref RateLimitTable
+          UTTERANCE_RELEASE_TABLE: !Ref UtteranceReleaseTable
           CLOUDFLARE_TURNSTILE_SECRET: !Ref CloudflareTurnstileSecret
           ELEVENLABS_API_KEY: !Ref ElevenLabsApiKey
           ELEVENLABS_PHONE_NUMBER_ID: !Ref ElevenLabsPhoneNumberId
@@ -101,6 +112,8 @@ Resources:
           TWILIO_ACCOUNT_SID: !Ref TwilioAccountSid
           TWILIO_AUTH_TOKEN: !Ref TwilioAuthToken
           TWILIO_SMS_FROM: !Ref TwilioSmsFrom
+          IDA_TWILIO_FROM_NUMBER: !Ref IdaTwilioFromNumber
+          IDA_BRIDGE_PUBLIC_URL: !Ref IdaBridgePublicUrl
           STARTER_PACK_URL: !Ref StarterPackUrl
       Events:
         ConformancePost:
@@ -171,6 +184,12 @@ Resources:
             RestApiId: !Ref NHIDApi
             Path: /v1/ida/gate
             Method: POST
+        IdaReleasePost:
+          Type: Api
+          Properties:
+            RestApiId: !Ref NHIDApi
+            Path: /v1/ida/release
+            Method: POST
         BadgeGet:
           Type: Api
           Properties:
@@ -220,6 +239,12 @@ Resources:
           Properties:
             RestApiId: !Ref NHIDApi
             Path: /v1/demo/call
+            Method: POST
+        IdaSpeechEngineCallPost:
+          Type: Api
+          Properties:
+            RestApiId: !Ref NHIDApi
+            Path: /v1/ida/speech-engine/call
             Method: POST
         DemoSmsOptInPost:
           Type: Api
@@ -272,6 +297,22 @@ Resources:
           KeyType: HASH
       TimeToLiveSpecification:
         AttributeName: ttl
+        Enabled: true
+
+  # One-use utterance grants are shared across Lambda workers and consumed atomically.
+  UtteranceReleaseTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: nhid-utterance-release
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: token_hash
+          AttributeType: S
+      KeySchema:
+        - AttributeName: token_hash
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expires_at
         Enabled: true
 
   # ── Website demo feature: rate-limit counters (NOT the governance framework) ─

@@ -1,5 +1,9 @@
 name: CI
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: ["main", "claude/*", "feature/*"]
@@ -8,7 +12,7 @@ on:
 
 jobs:
   unit-invariant:
-    name: "Unit invariant: 2706 passed, 0 skipped, 0 xfailed"
+    name: "Unit invariant: 2728 passed, 0 skipped, 0 xfailed"
     runs-on: ubuntu-latest
 
     steps:
@@ -27,7 +31,7 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-voice.txt
 
       # validate_ci.py runs the suite itself, so the API has to be up around
       # it -- otherwise it measures 987 passed / 18 skipped while this job's
@@ -199,3 +203,34 @@ jobs:
           fi
 
           python -m pytest tests/ -q -p no:cacheprovider
+
+  middleware-media-enforcement:
+    name: "Middleware: utterance-gated outbound media"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: middleware/package-lock.json
+      - name: Install middleware dependencies
+        working-directory: middleware
+        run: npm ci
+      - name: Type-check and build middleware
+        working-directory: middleware
+        run: npm run build
+      - name: Run middleware tests
+        working-directory: middleware
+        run: npm test -- --runInBand
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python test and optional voice dependencies
+        run: pip install -r requirements.txt -r requirements-voice.txt
+      - name: Test Ida pre-TTS release gate
+        run: python -m pytest middleware/tests/test_ida_speech_output_gate.py middleware/tests/test_ida_speech_engine_brain.py middleware/tests/test_ida_speech_engine_call_route.py -q
+      - name: Compile Speech Engine bridge modules
+        run: python -m py_compile src/ida_speech_output_gate.py src/ida_speech_engine_brain.py scripts/ida_twilio_speech_bridge.py scripts/configure_ida_speech_engine.py
+      - name: Smoke-test optional voice SDK imports
+        run: python -c "from elevenlabs import AsyncElevenLabs, ConversationConfigInput, SpeechEngineConfig; from aiohttp import web; from twilio.request_validator import RequestValidator"
