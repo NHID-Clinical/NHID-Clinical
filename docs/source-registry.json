@@ -15,68 +15,12 @@
       "authority": "informative"
     },
     {
+      "file": "agent-to-agent-calls.md",
+      "status": "current",
+      "authority": "informative"
+    },
+    {
       "file": "ATR-01-IMPLEMENTATION.md",
-      "status": "current",
-      "authority": "informative"
-    },
-    {
-      "file": "CONTROL_DECISION_TABLE.md",
-      "status": "current",
-      "authority": "informative"
-    },
-    {
-      "file": "CORPUS_EVALUATION_SUMMARY.md",
-      "status": "withdrawn",
-      "authority": "record",
-      "reason": "Its first line: \"This document is withdrawn in full. Do not cite any figure that was in it.\" Retracted 2026-10-21; the retraction is explained in CONTROL_DECISION_TABLE.md."
-    },
-    {
-      "file": "DEPLOYMENT-SECURITY-CHECKLIST.md",
-      "status": "current",
-      "authority": "informative"
-    },
-    {
-      "file": "DOCKER-DEPLOYMENT.md",
-      "status": "current",
-      "authority": "informative"
-    },
-    {
-      "file": "EVALUATION_CORPUS_REPORT_v1.md",
-      "status": "current",
-      "authority": "record"
-    },
-    {
-      "file": "EVALUATION_CORPUS_REPORT_v2.md",
-      "status": "current",
-      "authority": "record"
-    },
-    {
-      "file": "MASTER-KNOWLEDGE-ARCHIVE.md",
-      "status": "current",
-      "authority": "record"
-    },
-    {
-      "file": "NHID-Clinical-Playbook.md",
-      "status": "current",
-      "authority": "informative"
-    },
-    {
-      "file": "NHID_AUDIT_EVENT_SPEC_v1.0.md",
-      "status": "current",
-      "authority": "normative"
-    },
-    {
-      "file": "NHID_METRICS_AND_OBSERVABILITY_v1.md",
-      "status": "current",
-      "authority": "informative"
-    },
-    {
-      "file": "SECURITY.md",
-      "status": "current",
-      "authority": "informative"
-    },
-    {
-      "file": "SYSTEM_ARCHITECTURE.md",
       "status": "current",
       "authority": "informative"
     },
@@ -101,6 +45,17 @@
       "authority": "record"
     },
     {
+      "file": "CONTROL_DECISION_TABLE.md",
+      "status": "current",
+      "authority": "informative"
+    },
+    {
+      "file": "CORPUS_EVALUATION_SUMMARY.md",
+      "status": "withdrawn",
+      "authority": "record",
+      "reason": "Its first line: \"This document is withdrawn in full. Do not cite any figure that was in it.\" Retracted 2026-10-21; the retraction is explained in CONTROL_DECISION_TABLE.md."
+    },
+    {
       "file": "csa-ai-caiq-summary.md",
       "status": "draft",
       "authority": "informative",
@@ -117,7 +72,17 @@
       "authority": "record"
     },
     {
+      "file": "DEPLOYMENT-SECURITY-CHECKLIST.md",
+      "status": "current",
+      "authority": "informative"
+    },
+    {
       "file": "discovery-interview-script.md",
+      "status": "current",
+      "authority": "informative"
+    },
+    {
+      "file": "DOCKER-DEPLOYMENT.md",
       "status": "current",
       "authority": "informative"
     },
@@ -130,6 +95,16 @@
       "file": "enforcement-profile.md",
       "status": "current",
       "authority": "normative"
+    },
+    {
+      "file": "EVALUATION_CORPUS_REPORT_v1.md",
+      "status": "current",
+      "authority": "record"
+    },
+    {
+      "file": "EVALUATION_CORPUS_REPORT_v2.md",
+      "status": "current",
+      "authority": "record"
     },
     {
       "file": "executive-brief.md",
@@ -162,13 +137,39 @@
       "authority": "record"
     },
     {
+      "file": "ida-speech-engine-output-boundary.md",
+      "status": "draft",
+      "authority": "informative",
+      "reason": "The document states that the implementation has been added but is not deployed or connected to the live Ida number."
+    },
+    {
       "file": "maintainer-checklist-github.md",
       "status": "excluded",
       "authority": "informative",
       "reason": "maintainer note, not specification"
     },
     {
+      "file": "MASTER-KNOWLEDGE-ARCHIVE.md",
+      "status": "current",
+      "authority": "record"
+    },
+    {
+      "file": "NHID_AUDIT_EVENT_SPEC_v1.0.md",
+      "status": "current",
+      "authority": "normative"
+    },
+    {
+      "file": "NHID_METRICS_AND_OBSERVABILITY_v1.md",
+      "status": "current",
+      "authority": "informative"
+    },
+    {
       "file": "nhid-auth-pki-and-oauth2-integration.md",
+      "status": "current",
+      "authority": "informative"
+    },
+    {
+      "file": "NHID-Clinical-Playbook.md",
       "status": "current",
       "authority": "informative"
     },
@@ -180,11 +181,6 @@
     },
     {
       "file": "nist-ai-rmf-playbook-crosswalk.md",
-      "status": "current",
-      "authority": "informative"
-    },
-    {
-      "file": "agent-to-agent-calls.md",
       "status": "current",
       "authority": "informative"
     },
@@ -256,6 +252,11 @@
       "authority": "informative"
     },
     {
+      "file": "SECURITY.md",
+      "status": "current",
+      "authority": "informative"
+    },
+    {
       "file": "sip-header-integration-feedback.md",
       "status": "current",
       "authority": "informative"
@@ -271,6 +272,11 @@
       "status": "excluded",
       "authority": "informative",
       "reason": "this module's own documentation"
+    },
+    {
+      "file": "SYSTEM_ARCHITECTURE.md",
+      "status": "current",
+      "authority": "informative"
     },
     {
       "file": "terminology.md",
