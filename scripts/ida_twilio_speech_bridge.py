@@ -30,7 +30,8 @@ logger = logging.getLogger("nhid.ida.twilio_bridge")
 SPEECH_ENGINE_ID = os.environ.get("SPEECH_ENGINE_ID", "").strip()
 PUBLIC_BRIDGE_URL = os.environ.get("PUBLIC_BRIDGE_URL", "").rstrip("/")
 PUBLIC_BRIDGE_WS_URL = os.environ.get("PUBLIC_BRIDGE_WS_URL", "").strip()
-TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()\nSPEECH_ENGINE_SHARED_SECRET = os.environ.get("SPEECH_ENGINE_SHARED_SECRET", "").strip()
+TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
+SPEECH_ENGINE_SHARED_SECRET = os.environ.get("SPEECH_ENGINE_SHARED_SECRET", "").strip()
 
 client: AsyncElevenLabs | None = None
 speech_engine: Any = None
