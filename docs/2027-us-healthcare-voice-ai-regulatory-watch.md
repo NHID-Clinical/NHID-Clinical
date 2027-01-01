@@ -48,3 +48,19 @@ The central distinction remains: **disclosure ≠ verification ≠ authorization
 
 ## Maintenance
 For each deployment, verify the chaptered statute, covered actor, product definition, jurisdiction, exemptions, agency rules and court status. Update the legal register when the product's function, user group, call direction, data category or jurisdiction changes.
+
+
+## Additional healthcare payer laws effective January 1, 2027
+
+These are especially important for payer-facing and utilization-review workflows; they are not general requirements for every voice agent.
+
+- **Colorado HB 26-1139 — AI in health-care utilization review.** Effective Jan. 1, 2027. Applies to carriers, PBMs, private utilization-review organizations, behavioral-health administrative services organizations and managed-care entities using AI for utilization review. Adverse medical-necessity denials cannot be issued solely from AI output; a licensed clinician, physician or other competent regulated professional must review. The system must account for the patient's individual clinical circumstances. The act also prohibits payment for psychotherapy services delivered directly by an AI system. [Colorado General Assembly bill page](https://www.leg.colorado.gov/bills/HB26-1139).
+- **Georgia SB 444 (2026 Act 411) — clinical peer review for adverse utilization-review determinations.** Effective Jan. 1, 2027. AI may support utilization review, but it cannot issue an adverse determination until a qualifying natural person conducts the review with clinical-peer participation. [Signed bill PDF](https://gov.georgia.gov/document/2026-signed-legislation/sb-444/download).
+- **Minnesota HF 4188 — human review and AI-use disclosure in utilization review.** The relevant provisions apply to health plans offered, sold, issued or renewed on or after Jan. 1, 2027; automated processing alone cannot make an adverse determination, and AI use in utilization review is subject to disclosure requirements. [Minnesota statutory text](https://www.revisor.mn.gov/statutes/2026/cite/62M/full).
+- **Utah SB 319 — AI use in preauthorization.** Effective Jan. 1, 2027. Insurers using AI to review authorization requests must disclose that use to the Insurance Department, network providers and enrollees and post a public notice. Adverse clinical/medical-necessity determinations require an individual reviewer exercising independent medical judgment rather than relying solely on AI recommendations. [Bill summary and enrolled text](https://www.ontherecordutah.com/bills/SB0319).
+
+**Why this matters:** payer governance must distinguish an AI agent that communicates with a payer from an AI system that participates in utilization review or makes/affects coverage determinations. These are different systems, actors, risk pathways and legal obligations. Do not map payer-denial laws onto administrative voice-agent controls unless the deployment actually performs or supports utilization review.
+
+## Additional Utah provenance law effective January 1, 2027
+
+- **Utah HB 276 — Digital Content Provenance Standards Act.** Effective Jan. 1, 2027. Creates provenance duties for covered providers of publicly accessible generative AI systems and large online platforms, including latent disclosures for certain generated or substantially modified image, video and audio content and platform handling of provenance data. A separate capture-device manufacturer duty begins Jan. 1, 2028. Thresholds, definitions and technical-feasibility conditions matter. [Official Utah Code, Chapter 72C](https://le.utah.gov/xcode/Title13/Chapter72C/C13-72c_2026050620270101.pdf).
