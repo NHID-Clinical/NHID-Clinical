@@ -311,3 +311,8 @@ Code is Apache-2.0 rather than Creative Commons because CC licenses carry no pat
 A research note maps selected California AI and digital-safety developments to NHID-Clinical's provider-to-payer voice-agent trust boundary. It separates direct legal scope from adjacent vendor-governance considerations and labels proposed evidence controls as NHID research suggestions, not statutory requirements.
 
 [Read the California regulatory watch](docs/california-regulatory-watch-2027.md).
+
+
+## 2027 regulatory updates
+
+[Healthcare Voice AI Regulatory Watch (2027) — new laws, existing federal requirements and NHID control boundaries.](https://nhid-clinical.org/2027-healthcare-voice-ai-regulatory-watch.html)
