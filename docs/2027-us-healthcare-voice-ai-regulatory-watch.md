@@ -135,8 +135,18 @@ Keep these concepts separate:
 - **Authorization** establishes whether the agent has delegated authority for this provider, patient, purpose and time.
 - **Audit evidence** records what was checked, what decision was made and what happened next.
 
-## 8. Pennsylvania note
-Pennsylvania Act 99 of 2026 addresses specified deceptive advertising using synthetic content. It is not a healthcare AI practice statute or a general requirement for administrative healthcare voice agents. Do not use it as the legal basis for NHID controls.
+## 8. Pennsylvania healthcare AI legislation — status check
+
+**Pennsylvania HB 1925 (2025–2026) is not enacted law as of January 1, 2027.** The House passed an amended version on September 30, 2026; the bill was referred to the Senate Institutional Sustainability and Innovation Committee on October 14, 2026. The proposal would have established AI-use transparency and human-judgment requirements for healthcare facilities, insurers and MA/CHIP managed-care plans, plus regulator-facing duties. Those proposed requirements must not be presented as current Pennsylvania legal obligations.
+
+Official status: [Pennsylvania General Assembly — HB 1925](https://www.palegis.us/legislation/bills/2025/HB1925).
+
+A 2027–2028 Senate co-sponsorship memo (Memo 50789) describes a proposed framework but is expressly marked **“This document was not submitted for introduction.”** It is not an introduced bill or enacted law. Track the bill number and formal introduction before treating it as pending legislation.
+
+Source: [Pennsylvania Senate co-sponsorship memo 50789](https://www.palegis.us/senate/co-sponsorship/memo?memoID=50789).
+
+Pennsylvania Act 99 of 2026 concerns specified deceptive advertising using synthetic content. It is not a healthcare AI practice statute or a general requirement for administrative healthcare voice agents. Do not use it as the legal basis for NHID controls.
+
 
 ## Maintenance
 Before relying on a mapping, confirm the current statutory text, implementing regulations, covered actor, product definition, jurisdiction, exceptions, effective date, litigation status and any agency guidance. Review quarterly and whenever the agent's purpose, channel, call direction, data access or decision-making role changes.
