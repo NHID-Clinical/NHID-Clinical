@@ -1,0 +1,33 @@
+name: Repair generated site chrome
+
+on:
+  push:
+    branches:
+      - fix/site-chrome-index-2027-01-01
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/site-chrome-index-2027-01-01
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Regenerate shared header, drawer and footer
+        run: python scripts/ia/build_site_chrome.py
+      - name: Commit generated page
+        run: |
+          if git diff --quiet -- index.html; then
+            echo "Generated site chrome already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Regenerate homepage shared site chrome"
+          git push
