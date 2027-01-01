@@ -39,11 +39,10 @@ SKIP_EXPECTED = 0
 XFAIL_EXPECTED = 0
 
 # The unit-test count currently published on public surfaces (README badge,
-# website stats, PDFs). This is NOT a CI gate — the suite is allowed to grow
-# without failing the build. It exists so scripts/check_number_drift.py has a
-# canonical number to compare published claims against. Update it in the same
-# commit as any change to the published count.
-UNIT_PUBLISHED = 2706
+# website stats, PDFs). This is the canonical published test count. The CI validator compares the
+# live suite against it, and scripts/check_number_drift.py compares public
+# claims against it. Update it with every published surface in the same commit.
+UNIT_PUBLISHED = 2709
 
 def run_pytest():
     result = subprocess.run([sys.executable,"-m","pytest","tests/","-q","--tb=short","--no-header"],capture_output=True,text=True)
