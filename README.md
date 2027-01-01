@@ -304,3 +304,10 @@ Code is Apache-2.0 rather than Creative Commons because CC licenses carry no pat
 <div align="center">
   <sub>Code Apache-2.0 · Spec &amp; docs CC BY 4.0 · Brianna Baynard · <a href="https://www.regulations.gov/comment/NIST-2025-0035-0026">NIST-2025-0035-0026</a> · <a href="https://nhid-clinical.org">nhid-clinical.org</a></sub>
 </div>
+
+
+## California regulatory watch — January 1, 2027
+
+A research note maps selected California AI and digital-safety developments to NHID-Clinical's provider-to-payer voice-agent trust boundary. It separates direct legal scope from adjacent vendor-governance considerations and labels proposed evidence controls as NHID research suggestions, not statutory requirements.
+
+[Read the California regulatory watch](docs/california-regulatory-watch-2027.md).
